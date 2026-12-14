@@ -77,6 +77,13 @@ test('isolated MongoDB API workflows', { skip: !process.env.TEST_MONGO }, async 
     assert.equal(data.authorized,true);
     assert.equal(data.bike.documents.dl,undefined);
     assert.equal(data.notifications.length,2);
+    const path = 'trips/notification/live';
+    await call(path,a,{status:'RECORDING'});
+    await call(path,a,{status:'FINISHED'});
+    await call(path,a,{status:'FINISHED'});
+    const updates = (await status()).notifications;
+    assert.equal(updates.filter(n=>n.type==='trip_start').length,1);
+    assert.equal(updates.filter(n=>n.type==='trip_end').length,1);
     await call(respond,a,{requestId,action:'revoked'});
     assert.equal((await status()).authorized,false);
   });

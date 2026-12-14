@@ -48,6 +48,14 @@ with sync_playwright() as client:
         page.evaluate('triggerCrashDetection(4.2,78.5,true)')
         page.evaluate('dispatchCrashEmergency()')
         assert page.evaluate("apiRequest('/api/telemetry/advanced-metrics').then(r=>r.recentCrashes.length)") == 0
+        page.evaluate('''() => {
+          const form=document.querySelector('#serviceSchedule');
+          form.elements.interval.value='500';
+          form.elements.source.value='Test manual';
+          form.elements.last.value='100';
+          form.requestSubmit();
+        }''')
+        page.wait_for_function("document.querySelector('#serviceSchedule output').textContent.includes('400 km remaining')")
         page.evaluate("chooseBike('')")
         assert '900' not in page.locator('#fuelHistory').text_content()
         page.evaluate("switchMainView('parenting')")

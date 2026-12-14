@@ -350,6 +350,7 @@ const defaultBikeManagement = {
     currentOdometer: 0
   },
   components: {
+    tyres: {}, suspension: {}, battery: {},
     engineOil: { lastServiceOdo: 0, intervalKm: 4000, name: 'Engine Oil & Filter' },
     driveChain: { lastServiceOdo: 0, intervalKm: 500, name: 'Drive Chain Lube & Slack Adjust' },
     airFilter: { lastServiceOdo: 0, intervalKm: 8000, name: 'Viscous Air Filter' },
@@ -389,6 +390,7 @@ async function getBikeManagement(database, userEmail, id) {
   return {
     ...defaultBikeManagement,
     ...record?.data,
+    components: { ...defaultBikeManagement.components, ...record?.data?.components },
     specs: { ...defaultBikeManagement.specs, ...record?.data?.specs },
     documents
   };

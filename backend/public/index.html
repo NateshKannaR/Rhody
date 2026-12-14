@@ -1048,12 +1048,28 @@
               <svg class="w-4 h-4 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
               </svg>
-              <span>Scheduled Component Health &amp; Service Intervals</span>
+              <span>Service intervals</span>
             </span>
-            <span id="componentHealthOverallBadge" class="text-[11px] text-cyan-400 font-bold">Dynamic Wear Tracking</span>
+            <span id="componentHealthOverallBadge" class="text-[11px] text-cyan-400 font-bold">Distance estimates only</span>
           </div>
 
-          <!-- Odometer not configured prompt -->
+          <details class="text-sm p-4 bg-black/40 rounded-xl">
+            <summary>Set a service interval from your owner’s manual</summary>
+            <form id="serviceSchedule" class="grid gap-3 mt-4">
+              <p>Rider-entered schedule. Check time limits, wear and severe-use guidance separately.</p>
+              <label>Component <select class="bg-black p-2" name="part">
+                <option value="engineOil">Oil</option><option value="driveChain">Chain</option>
+                <option value="brakePads">Brakes</option><option value="tyres">Tyres</option>
+                <option value="airFilter">Air filter</option><option value="sparkPlug">Spark plugs</option>
+                <option value="coolant">Coolant</option><option value="battery">Battery</option>
+                <option value="suspension">Suspension</option></select></label>
+              <label>Manual reference <input class="bg-black p-2" name="source" required maxlength="120"></label>
+              <label>Interval (km) <input class="bg-black p-2" name="interval" type="number" min="1" required></label>
+              <label>Last service (km) <input class="bg-black p-2" name="last" type="number" min="0" required></label>
+              <button class="text-cyan-300">Save interval</button>
+              <output class="whitespace-pre-line"></output>
+            </form>
+          </details>
           <div id="unconfiguredOdoBanner" class="p-3 rounded-xl bg-amber-500/10 border border-amber-400/30 flex items-center justify-between text-xs hidden">
             <div class="flex items-center space-x-2">
               <svg class="w-4 h-4 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -1734,34 +1750,34 @@
                   </svg>
                 </div>
                 <div>
-                  <h4 class="text-xs sm:text-sm font-bold text-white tracking-wide">MotoGP AI Apex Telematics</h4>
-                  <span class="text-[10px] text-slate-400">Corner sector split analysis &amp; coaching</span>
+                  <h4 class="text-xs sm:text-sm font-bold text-white tracking-wide">Recorded lean estimates</h4>
+                  <span class="text-[10px] text-slate-400">Selected ride • sample review</span>
                 </div>
               </div>
-              <span id="apexScoreTierBadge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-400 border border-white/10">AWAITING CORNER PULL</span>
+              <span id="apexScoreTierBadge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-400 border border-white/10">SELECT A RIDE</span>
             </div>
 
             <!-- 4 Corner Phases Grid -->
             <div class="grid grid-cols-2 gap-2 text-center text-xs">
               <div class="p-2.5 rounded-xl bg-[#07090E] border border-white/[0.06]">
-                <span class="text-[9px] uppercase font-bold text-slate-400 block">1. Entry Velocity</span>
+                <span class="text-[9px] uppercase font-bold text-slate-400 block">Earlier speed</span>
                 <span id="apexEntrySpeedVal" class="text-base font-black text-cyan-300 font-mono-numbers block mt-0.5">-- km/h</span>
-                <span class="text-[9px] text-slate-500 block">Trail-Brake Zone</span>
+                <span class="text-[9px] text-slate-500 block">Previous sample</span>
               </div>
               <div class="p-2.5 rounded-xl bg-[#07090E] border border-white/[0.06]">
-                <span class="text-[9px] uppercase font-bold text-slate-400 block">2. Apex Roll Angle</span>
+                <span class="text-[9px] uppercase font-bold text-slate-400 block">Peak tilt</span>
                 <span id="apexLeanAngleVal" class="text-base font-black text-purple-300 font-mono-numbers block mt-0.5">--&deg; Roll</span>
-                <span class="text-[9px] text-purple-400 block">Maximum Lean</span>
+                <span class="text-[9px] text-purple-400 block">Device estimate</span>
               </div>
               <div class="p-2.5 rounded-xl bg-[#07090E] border border-white/[0.06]">
-                <span class="text-[9px] uppercase font-bold text-slate-400 block">3. Lateral Grip (G)</span>
+                <span class="text-[9px] uppercase font-bold text-slate-400 block">Acceleration</span>
                 <span id="apexLateralGVal" class="text-base font-black text-emerald-400 font-mono-numbers block mt-0.5">-- G</span>
-                <span class="text-[9px] text-slate-500 block">Tire Adhesion</span>
+                <span class="text-[9px] text-slate-500 block">From GPS speed</span>
               </div>
               <div class="p-2.5 rounded-xl bg-[#07090E] border border-white/[0.06]">
-                <span class="text-[9px] uppercase font-bold text-slate-400 block">4. Exit Drive</span>
+                <span class="text-[9px] uppercase font-bold text-slate-400 block">Later speed</span>
                 <span id="apexExitSpeedVal" class="text-base font-black text-amber-300 font-mono-numbers block mt-0.5">-- km/h</span>
-                <span class="text-[9px] text-slate-500 block">Throttle Roll-On</span>
+                <span class="text-[9px] text-slate-500 block">Next sample</span>
               </div>
             </div>
 
@@ -1769,17 +1785,17 @@
             <div class="mt-3 p-3 rounded-xl bg-purple-950/30 border border-purple-500/20 text-xs">
               <div class="flex items-center space-x-1.5 text-purple-300 font-bold mb-1">
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-                <span>AI Apex Cornering Coach</span>
+                <span>Reading the samples</span>
               </div>
               <p id="apexCoachTipText" class="text-[11px] text-slate-300 leading-relaxed">
-                No corner telemetry recorded yet. Mount your device firmly and lean through curves during an active ride to log entry speed, apex roll angle, lateral G-load, and exit acceleration.
+                Select a completed ride in Analysis to review its recorded lean estimates.
               </p>
             </div>
           </div>
 
           <button onclick="analyzeCornerTelemetry()" class="w-full py-2 text-xs font-bold rounded-xl bg-purple-500/20 hover:bg-purple-500/30 text-purple-300 border border-purple-400/30 transition flex items-center justify-center space-x-1.5 mt-2">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
-            <span>Analyze Latest Corner Pull</span>
+            <span>Review selected ride</span>
           </button>
         </div>
 
@@ -2226,6 +2242,7 @@
     <!-- Guardian Parent Safety Beacon, Live Broadcast, SOS Alert -->
     <!-- ======================================================== -->
     <div id="viewParenting" class="space-y-6 hidden">
+      <details class="glass-panel p-4 text-sm"><summary>Recent possible incidents</summary><p class="whitespace-pre-line" id="recentIncidents"></p></details>
       <section id="groupRide" class="glass-panel p-5 text-sm space-y-3"><h3 class="font-bold">Group ride</h3><p>Set up while parked. Your name is visible to the host. GPS sharing is optional and visible to approved members for this ride. Groups expire after six hours.</p><form><label>Meeting point or invite code <input class="bg-black p-2 text-white" name="valueText" required maxlength="120"></label><button value="create" class="p-2 text-cyan-300">Create group</button><button value="join" class="p-2 text-cyan-300">Request access</button></form><output class="block break-words"></output></section>
       
       <!-- HERO PARENT BEACON CONTROL -->

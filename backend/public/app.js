@@ -42,6 +42,7 @@ var activeTripMarker = null;
 var activeTripDistanceKm = 0.0;
 var liveSpeedKmh = 0.0;
 var liveLeanDeg = 0.0;
+let phoneBatteryPercent = null;
 let lastTilt = null;
 var peakTripSpeed = 0.0;
 var peakTripLean = 0.0;
@@ -464,7 +465,7 @@ function ensureLeaflet(callback, attempt = 0) {
 // ----------------------------------------------------
 function switchMainView(viewName) {
   currentView = viewName;
-  if (viewName === "parenting") refreshGroup();
+  if (viewName === "parenting") { refreshGroup(); loadIncidents(); }
   const views = ['dashboard', 'trips', 'parenting', 'settings', 'analysis'];
 
   views.forEach(v => {
@@ -1025,6 +1026,7 @@ function initRealPhoneSensors() {
     navigator.getBattery().then(battery => {
       function updateBatteryUI() {
         const pct = Math.round(battery.level * 100);
+        phoneBatteryPercent = pct;
         const pVal = document.getElementById('phoneBatteryVal');
         const pStatus = document.getElementById('phoneBatteryStatus');
         const pBar = document.getElementById('phoneBatteryBar');
@@ -1478,6 +1480,7 @@ function renderBikeManagement() {
   // 4. Service History Ledger
   renderServiceHistoryTable();
   renderFuelEconomyStats();
+  renderSchedule();
 }
 
 function updateComponentHealthBar(compKey, compObj, curOdo, isConfigured = true) {
@@ -1489,7 +1492,7 @@ function updateComponentHealthBar(compKey, compObj, curOdo, isConfigured = true)
   const barEl = document.getElementById(`status${compKey}Bar`);
   const kmEl = document.getElementById(`status${compKey}Km`);
 
-  if (!isConfigured || !lastOdo || !interval || curOdo < lastOdo) {
+  if (!compObj.source || !curOdo || !interval || curOdo < lastOdo) {
     if (textEl) {
       textEl.textContent = 'PENDING SETTINGS';
       textEl.className = 'text-[10px] font-bold text-slate-400';
@@ -2311,6 +2314,7 @@ function startRealLiveBeaconBroadcast() {
     const payload = {
       ...fix,
       tripId: activeTripId,
+      batteryPercent: phoneBatteryPercent,
       riderName: riderProfile.name || "Pilot",
       status: isTripPaused ? 'PAUSED' : 'RECORDING',
       isMoving: liveSpeedKmh >= 2.0,
@@ -4687,91 +4691,26 @@ async function dispatchCrashEmergency(immediate = false) {
 // ----------------------------------------------------
 // 3. MOTOGP AI APEX CORNERING TELEMETRY
 // ----------------------------------------------------
-async function analyzeCornerTelemetry() {
-  try {
-    const badge = document.getElementById('apexScoreTierBadge');
-    const entryEl = document.getElementById('apexEntrySpeedVal');
-    const leanEl = document.getElementById('apexLeanAngleVal');
-    const lateralEl = document.getElementById('apexLateralGVal');
-    const exitEl = document.getElementById('apexExitSpeedVal');
-    const tipEl = document.getElementById('apexCoachTipText');
-
-    // Genuine Sensor Telemetry Check: Zero Fabricated Numbers
-    const hasActiveData = (Array.isArray(activeTripPoints) && activeTripPoints.length >= 3) || (peakTripLean && peakTripLean > 5);
-
-    if (!hasActiveData) {
-      if (entryEl) entryEl.textContent = '-- km/h';
-      if (leanEl) leanEl.textContent = '--\u00B0 Roll';
-      if (lateralEl) lateralEl.textContent = '-- G';
-      if (exitEl) exitEl.textContent = '-- km/h';
-      if (badge) {
-        badge.textContent = 'AWAITING CORNER PULL';
-        badge.className = 'px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-400 border border-white/10';
-      }
-      if (tipEl) {
-        tipEl.textContent = 'No corner telemetry recorded yet. Mount phone firmly and start an active ride to log entry speed, apex roll angle, lateral G-load, and exit acceleration.';
-      }
-      showToast('No corner telemetry recorded yet. Mount phone and start a ride to analyze apex performance.', 'info');
-      return;
-    }
-
-    // Derive genuine statistics from real sensor stream
-    let maxLean = peakTripLean || 0;
-    let entrySpeed = liveSpeedKmh || 0;
-    let exitSpeed = liveSpeedKmh || 0;
-
-    if (Array.isArray(activeTripPoints) && activeTripPoints.length > 0) {
-      const recordedLeans = activeTripPoints.map(p => Math.abs(p.leanAngleDeg || 0));
-      maxLean = Math.max(maxLean, ...recordedLeans);
-      const movingSpeeds = activeTripPoints.map(p => p.speedKmh || 0).filter(s => s > 3);
-      if (movingSpeeds.length > 0) {
-        entrySpeed = movingSpeeds[0];
-        exitSpeed = movingSpeeds[movingSpeeds.length - 1];
-      }
-    }
-
-    // Physical lateral acceleration: a_lat = tan(lean) * 1.0 G
-    const rad = (maxLean * Math.PI) / 180;
-    const lateralG = Math.min(1.5, Math.abs(Math.tan(rad))).toFixed(2);
-    const apexLeanStr = maxLean.toFixed(1);
-
-    if (entryEl) entryEl.textContent = `${entrySpeed.toFixed(1)} km/h`;
-    if (leanEl) leanEl.textContent = `${apexLeanStr}\u00B0 Roll`;
-    if (lateralEl) lateralEl.textContent = `${lateralG} G`;
-    if (exitEl) exitEl.textContent = `${exitSpeed.toFixed(1)} km/h`;
-
-    const score = Math.min(99, Math.max(50, Math.round(55 + (maxLean / 50.0) * 40)));
-    let tier = 'B-TIER';
-    let badgeClass = 'px-2 py-0.5 rounded text-[10px] font-black bg-amber-500/20 text-amber-300 border border-amber-400/40';
-    let tip = `Corner completed with ${apexLeanStr}\u00B0 lean. Smooth out counter-steer pressure to preserve momentum through apex.`;
-
-    if (score >= 90) {
-      tier = 'S-TIER';
-      badgeClass = 'px-2 py-0.5 rounded text-[10px] font-black bg-purple-500/20 text-purple-300 border border-purple-400/40';
-      tip = `High lean angle recorded (${apexLeanStr}\u00B0). Optimal chassis stability with progressive throttle roll-on at corner exit.`;
-    } else if (score >= 75) {
-      tier = 'A-TIER';
-      badgeClass = 'px-2 py-0.5 rounded text-[10px] font-black bg-cyan-500/20 text-cyan-300 border border-cyan-400/40';
-      tip = `Solid cornering geometry at ${apexLeanStr}\u00B0 roll. Apex clipped cleanly with stable line holding.`;
-    }
-
-    if (badge) {
-      badge.textContent = `${tier} \u2022 ${score}/100`;
-      badge.className = badgeClass;
-    }
-    if (tipEl) {
-      tipEl.textContent = tip;
-    }
-
-    showToast(`Corner Telemetry Analyzed: ${tier} (${score}/100) from genuine sensors`, 'success');
-  } catch (err) {
-    console.error('analyzeCornerTelemetry error:', err);
-  }
+function analyzeCornerTelemetry() {
+  if (isTripRecording) return showToast('Review after recording ends.', 'info');
+  const rows = rideSeries(completedSamples);
+  let peak = -1;
+  rows.forEach((row,i) => {
+    if (Number.isFinite(row.lean) && (peak < 0 || Math.abs(row.lean) > Math.abs(rows[peak].lean))) peak = i;
+  });
+  const value = (id,n,u) => { document.getElementById(id).textContent = Number.isFinite(n) ? n.toFixed(1)+u : '—'; };
+  const sample = rows[peak];
+  const before = rows[peak-1], after = rows[peak+1];
+  value('apexEntrySpeedVal',sample && before && sample.time-before.time<=5000 ? before.speed : null,' km/h');
+  value('apexExitSpeedVal',sample && after && after.time-sample.time<=5000 ? after.speed : null,' km/h');
+  value('apexLeanAngleVal',sample?.lean,'°');
+  value('apexLateralGVal',sample?.accel,' m/s²');
+  document.getElementById('apexScoreTierBadge').textContent = sample ? 'PHONE ESTIMATE' : 'UNAVAILABLE';
+  document.getElementById('apexCoachTipText').textContent = sample ?
+    'Phone orientation depends on mounting. Adjacent speed samples cannot establish corner boundaries or tyre grip.' :
+    'No lean samples in the selected ride.';
 }
 
-// ----------------------------------------------------
-// 4. REAL-TIME GPS ELEVATION & CLIMB PROFILE ENGINE
-// ----------------------------------------------------
 function initElevationCanvas() {
   const canvas = document.getElementById('elevationProfileCanvas');
   if (!canvas) return;
@@ -5043,25 +4982,4 @@ function initAdvancedMotorsportModules() {
     fetchRoadWeather(lastKnownGpsFix.lat, lastKnownGpsFix.lng, 'Live Fix');
   }
 
-  // Optional: load genuine server telemetry snapshot
-  fetch('/api/telemetry/advanced-metrics', { headers: getAuthHeaders() })
-    .then(function(res) { return res.json(); })
-    .then(function(data) {
-      if (!data || !data.success) return;
-      if (data.elevationProfile && data.elevationProfile.currentAltM && typeof updateElevationUI === 'function') {
-        updateElevationUI(data.elevationProfile.currentAltM);
-      }
-      if (data.crosswindRadar && data.crosswindRadar.windSpeedKmh) {
-        updateCrosswindRadar(
-          data.crosswindRadar.windSpeedKmh,
-          data.crosswindRadar.relativeWindAngleDeg,
-          0
-        );
-      }
-    })
-    .catch(function(err) {
-      console.warn('Initial advanced metrics load fallback:', err);
-    });
 }
-
-
