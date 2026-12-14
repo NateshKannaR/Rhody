@@ -464,6 +464,7 @@ function ensureLeaflet(callback, attempt = 0) {
 // ----------------------------------------------------
 function switchMainView(viewName) {
   currentView = viewName;
+  if (viewName === "parenting") refreshGroup();
   const views = ['dashboard', 'trips', 'parenting', 'settings', 'analysis'];
 
   views.forEach(v => {
@@ -2385,6 +2386,7 @@ function togglePauseTripSession() {
 
 function finishTripSession() {
   if (!isTripRecording) return;
+  if (groupId) void groupAction("share", {ride:null});
 
   void revokeRideLink();
   isTripRecording = false;
@@ -3318,6 +3320,7 @@ function enterAccount(token, user) {
     parentConnectedRider = user.wardEmail || '';
     switchRole('parent');
   } else {
+    openGroup(sessionStorage.getItem(accountStorageKey("ride_group")));
     renderDashboardProfile();
     renderDashboardBike();
     renderYoutubeDynamicHub();
@@ -3450,6 +3453,7 @@ function handlePlatformLogout() {
   currentAuthUser = null;
   rideLink = null;
   if (isCrashDetectionActive) cancelCrashEmergency();
+  resetGroup();
   document.getElementById('impactOptIn').checked = false;
   document.getElementById('guardianAccess').replaceChildren();
   mountReplay([]);

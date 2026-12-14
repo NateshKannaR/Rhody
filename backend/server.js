@@ -33,6 +33,7 @@ function getDb() {
         await Promise.all([
           database.collection('ride_links').createIndex({ userEmail: 1, tripId: 1 }, { unique: true }),
           database.collection('ride_links').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
+          database.collection('ride_groups').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
           database.collection('ride_links').createIndex({ digest: 1 }),
           database.collection('crash_events').createIndex({ riderEmail: 1, timestamp: -1 }),
           database.collection('trips').createIndex({ userEmail: 1, startTime: -1 }),
@@ -534,6 +535,7 @@ app.post('/api/trips/:id/live', requireSession, requireRider, async (req, res) =
 });
 
 require('./sharing')(app, requireSession, requireRider);
+require('./groups')(app, requireSession, requireRider);
 app.get('/api/trips/:id/live', requireSession, requireRider, async (req, res) => {
   const query = { tripId: req.params.id, userEmail: req.user.email, updatedAt: { $gte: new Date(Date.now() - 30000) } };
   const beacon = await req.db.collection('live_beacons').findOne(query, { projection: { _id: 0, userEmail: 0 } });

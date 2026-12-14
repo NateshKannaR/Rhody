@@ -94,6 +94,26 @@ test('isolated MongoDB API workflows', { skip: !process.env.TEST_MONGO }, async 
     await call(path,a,undefined,200,{},'DELETE');
     await call('v1/shared-ride',null,undefined,404,headers);
   });
+  await t.test('groups require approval and separate location opt-in, stop on end',async()=>{
+    const group = await call('v1/groups',a,{meeting:'East gate'},201);
+    const path = 'v1/groups/'+group.id;
+    const ride = 'trip_'+crypto.randomUUID();
+    await call(path,b,undefined,404);
+    await call(path,b,{action:'join'});
+    assert.deepEqual(await call(path,b),{pending:true});
+    await call(path,b,{action:'share',ride},404);
+    const target = (await call(path,a)).members[1].id;
+    await call(path,b,{action:'approve',target},404);
+    await call(path,a,{action:'approve',target});
+    assert.equal((await call(path,b)).members[1].sharing,false);
+    await call(path,b,{action:'share',ride});
+    await call('trips/'+ride+'/live',b,{...gps,fixTimestamp:Date.now()});
+    assert.equal((await call(path,a)).members[1].position.longitude,0);
+    await call(path,b,{action:'share',ride:null});
+    assert.equal((await call(path,a)).members[1].position,undefined);
+    await call(path,a,{action:'end'});
+    await call(path,b,undefined,404);
+  });
   await t.test('fuel validation and duplicate protection',async()=>{
     await call('v1/fuel',a,{...fill,cost:-1},400);
     await call('v1/fuel',a,fill,201);

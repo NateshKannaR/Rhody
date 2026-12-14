@@ -2227,6 +2227,7 @@
     <!-- Guardian Parent Safety Beacon, Live Broadcast, SOS Alert -->
     <!-- ======================================================== -->
     <div id="viewParenting" class="space-y-6 hidden">
+      <section id="groupRide" class="glass-panel p-5 text-sm space-y-3"><h3 class="font-bold">Group ride</h3><p>Set up while parked. Your name is visible to the host. GPS sharing is optional and visible to approved members for this ride. Groups expire after six hours.</p><form><label>Meeting point or invite code <input class="bg-black p-2 text-white" name="valueText" required maxlength="120"></label><button value="create" class="p-2 text-cyan-300">Create group</button><button value="join" class="p-2 text-cyan-300">Request access</button></form><output class="block break-words"></output></section>
       
       <!-- HERO PARENT BEACON CONTROL -->
       <div class="glass-panel p-6 sm:p-8 bg-gradient-to-r from-[#0E131F]/90 via-[#0E131F]/95 to-purple-500/15 space-y-6 shadow-2xl border border-purple-500/20">
@@ -3342,6 +3343,7 @@
   </div>
 
   <!-- Application Logic -->
+  <script src="/groups.js"></script>
   <script src="/ride.js"></script>
   <script src="/fuel.js"></script><script src="/fix.js"></script>
   <script src="/app.js?v=3"></script>
