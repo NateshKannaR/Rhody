@@ -2454,6 +2454,9 @@ function finishTripSession() {
 async function syncFinishedTrip() {
   const pending = pendingTripSync;
   if (!pending) return;
+  const owner = currentAuthUser.id;
+  const key = [owner,pending.trip._id];
+  let stored = false;
   const account = currentAuthUser?.email;
   const retry = document.getElementById('btnRetryTripSync');
   const start = document.getElementById('btnStartTrip');
@@ -2461,9 +2464,14 @@ async function syncFinishedTrip() {
   retry.disabled = true;
   start.disabled = true;
   try {
+    if (document.getElementById('allowRecovery').checked) {
+      stored = await rideStore('readwrite',store=>store.put(pending,key)).then(()=>true,()=>false);
+    }
+    if (owner !== currentAuthUser?.id) return;
     const data = await apiRequest('/api/trips/sync', { method: 'POST', body: JSON.stringify(pending) });
     if (currentAuthUser?.email !== account || pendingTripSync !== pending) return;
     pendingTripSync = null;
+    await rideStore('readwrite',store=>store.delete(key)).catch(()=>{});
     pill.textContent = 'SAVED TO CLOUD';
     retry.classList.add('hidden');
     await refreshRealTrips();
@@ -2474,7 +2482,7 @@ async function syncFinishedTrip() {
     if (currentAuthUser?.email !== account || pendingTripSync !== pending) return;
     pill.textContent = 'RIDE NOT SYNCED';
     retry.classList.remove('hidden');
-    showToast('This ride is still in this tab. Retry before closing it.', 'error');
+    showToast(stored ? 'Local copy saved. Sign in on this device to retry.' : 'This ride is still in this tab. Retry before closing it.', 'error');
   } finally {
     retry.disabled = false;
     start.disabled = Boolean(pendingTripSync);
@@ -2702,6 +2710,7 @@ function applyTripToAnalysis(trip) {
   resetDynoRecords();
   mountReplay([]);
   activeAnalysisTrip = trip;
+  refreshComparison();
   activeAnalysisPoints = [];
 
   const titleEl = document.getElementById('analysisTripTitle');
@@ -3331,6 +3340,7 @@ function enterAccount(token, user) {
     switchRole('parent');
   } else {
     loadGarage();
+    recoverRides();
     openGroup(sessionStorage.getItem(accountStorageKey("ride_group")));
     renderDashboardProfile();
     renderDashboardBike();
@@ -3465,6 +3475,9 @@ function handlePlatformLogout() {
   rideLink = null;
   if (isCrashDetectionActive) cancelCrashEmergency();
   resetGroup();
+  refreshComparison();
+  document.getElementById("recovered").replaceChildren();
+  document.getElementById("allowRecovery").checked = false;
   document.getElementById('impactOptIn').checked = false;
   document.getElementById('guardianAccess').replaceChildren();
   completedSamples = [];

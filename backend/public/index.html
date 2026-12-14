@@ -1485,6 +1485,8 @@
             </p>
           </div>
 
+          <div class="text-xs text-slate-300"><label><input id="allowRecovery" type="checkbox"> Keep unsynced GPS history on this device until uploaded or deleted. Use only on a private device.</label>
+          <div id="recovered"></div></div>
           <!-- PRIMARY TRIP CONTROLS -->
           <div class="flex flex-wrap items-center gap-3">
             <!-- START BUTTON -->
@@ -2026,6 +2028,13 @@
     <!-- How He Travelled, Speed Heatmap by Place, Real Charts    -->
     <!-- ======================================================== -->
     <div id="viewAnalysis" class="space-y-6 hidden">
+      <section class="glass-panel p-5 text-sm space-y-3">
+        <h3>RHODY Copilot · rule-based answers</h3>
+        <form id="copilotQuery"><input class="bg-black p-2 w-full" name="question" aria-label="Ask about your records" placeholder="Ask about weekly distance, braking, fuel or service…" required maxlength="240">
+        <button class="text-cyan-300 py-2">Ask Copilot</button><output class="block"></output></form>
+        <select id="compareRide" aria-label="Compare rides" class="p-2 bg-black max-w-full"><option>Compare rides</option></select>
+        <output id="comparison" class="block whitespace-pre-line"></output>
+      </section>
       <div id="rideReplay">Choose a recorded ride for Time Machine.</div>
       
       <!-- Trip Selector Toolbar -->
@@ -3334,7 +3343,7 @@
 
   <!-- Application Logic -->
   <script src="/garage.js"></script><script src="/groups.js"></script>
-  <script src="/ride.js"></script>
+  <script src="/copilot.js"></script><script src="/recovery.js"></script><script src="/ride.js"></script>
   <script src="/fuel.js"></script><script src="/fix.js"></script>
   <script src="/app.js?v=3"></script>
 </body>

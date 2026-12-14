@@ -55,6 +55,27 @@ with sync_playwright() as client:
         page.click('#groupRide [value=create]')
         page.get_by_text('End for everyone',exact=True).click()
         page.wait_for_selector('#groupRide input')
+        page.evaluate('''async () => {
+          for (const i of [1,2]) {
+            const startTime=Date.now()-10000*i;
+            const pending={trip:{title:'Fixture '+i,startTime,distance:i,duration:3,_id:'trip_'+crypto.randomUUID()},
+              points:[0,1,2,3].map(j=>({timestamp:startTime+1000*j,speedKmh:j*5,latitude:20+j/10000,longitude:73}))};
+            if(i===1) await apiRequest('/api/trips/sync',{method:'POST',body:JSON.stringify(pending)});
+            else await rideStore('readwrite',s=>s.put(pending,[currentAuthUser.id,pending.trip._id]));
+          }
+        }''')
+        page.reload(wait_until='domcontentloaded')
+        page.wait_for_selector('#platformEntryModal',state='hidden')
+        page.evaluate("switchMainView('trips')")
+        page.get_by_text('Retry upload',exact=True).click()
+        page.wait_for_function("allTripsCache.length===2 && completedSamples.length===4")
+        page.evaluate("switchMainView('analysis'); loadTripForAnalysis(allTripsCache[0]._id)")
+        page.wait_for_function("completedSamples.length === 4")
+        page.fill('#copilotQuery input','How far this week?')
+        page.click('#copilotQuery button')
+        assert '3.0 km' in page.locator('#copilotQuery output').text_content()
+        page.select_option('#compareRide',index=1)
+        page.wait_for_function("document.querySelector('#comparison').textContent.includes('Fixture 2')")
         assert not errors, errors
         print(width,'passed')
         page.close()
