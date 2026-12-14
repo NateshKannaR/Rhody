@@ -52,7 +52,7 @@ async function submitFuelRecord(event) {
   const error = document.getElementById('fillError');
   fields.save.disabled = true;
   try {
-    const { data } = await apiRequest('/api/v1/fuel', { method: 'POST', body: JSON.stringify(fill) });
+    const { data } = await apiRequest(bikePath('/api/v1/fuel'), { method: 'POST', body: JSON.stringify(fill) });
     bikeManagementData.fuelLogs = data.fuelLogs;
     bikeManagementData.specs.currentOdometer = data.specs.currentOdometer;
     saveBikeManagementToStorage(false);

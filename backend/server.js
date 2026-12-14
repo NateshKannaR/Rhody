@@ -33,6 +33,7 @@ function getDb() {
         await Promise.all([
           database.collection('ride_links').createIndex({ userEmail: 1, tripId: 1 }, { unique: true }),
           database.collection('ride_links').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
+          database.collection('garage_profiles').createIndex({ userEmail: 1 }),
           database.collection('ride_groups').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
           database.collection('ride_links').createIndex({ digest: 1 }),
           database.collection('crash_events').createIndex({ riderEmail: 1, timestamp: -1 }),
@@ -376,8 +377,11 @@ const defaultBikeManagement = {
   fuelLogs: []
 };
 
-async function getBikeManagement(database, userEmail) {
-  const record = await database.collection('bike_management').findOne({ userEmail });
+const garage = require('./garage');
+garage.install(app, requireSession, requireRider);
+async function getBikeManagement(database, userEmail, id) {
+  const { collection, where } = garage.storage(database, userEmail, id);
+  const record = await collection.findOne(where);
   const documents = { ...defaultBikeManagement.documents };
   for (const [name, value] of Object.entries(record?.data?.documents || {})) {
     if (Object.hasOwn(documents, name)) documents[name] = vault.open(value, 'document/' + userEmail + '/' + name);
@@ -390,25 +394,25 @@ async function getBikeManagement(database, userEmail) {
   };
 }
 
-app.post('/api/v1/fuel', requireSession, requireRider, async (req, res) => {
+app.post('/api/v1/fuel', requireSession, requireRider, garage.scope, async (req, res) => {
   if (!require('./public/fuel').validFill(req.body)) return res.status(400).json({ error: 'Invalid fill details.' });
   const { date, odo, litres, cost, full } = req.body;
   const userEmail = req.user.email;
-  const bikes = req.db.collection('bike_management');
-  await bikes.updateOne({ userEmail }, { $setOnInsert: { userEmail, data: { fuelLogs: [] } } }, { upsert: true });
-  const saved = await bikes.updateOne({ userEmail, 'data.fuelLogs.odo': { $ne: odo } }, {
+  const { collection: bikes, where } = req.bike;
+  if (!req.bike.id) await bikes.updateOne(where, { $setOnInsert: { userEmail, data: { fuelLogs: [] } } }, { upsert: true });
+  const saved = await bikes.updateOne({ ...where, 'data.fuelLogs.odo': { $ne: odo } }, {
     $push: { 'data.fuelLogs': { id: crypto.randomUUID(), date, odo, litres, cost, full } },
     $max: { 'data.specs.currentOdometer': odo }, $set: { updatedAt: new Date() }
   });
   if (!saved.modifiedCount) return res.status(409).json({ error: 'A fill already exists at that odometer reading.' });
-  res.status(201).json({ data: await getBikeManagement(req.db, userEmail) });
+  res.status(201).json({ data: await getBikeManagement(req.db, userEmail, req.bike.id) });
 });
 
-app.get('/api/user/bike-management', requireSession, requireRider, async (req, res) => {
-  res.json({ success: true, data: await getBikeManagement(req.db, req.user.email) });
+app.get('/api/user/bike-management', requireSession, requireRider, garage.scope, async (req, res) => {
+  res.json({ success: true, data: await getBikeManagement(req.db, req.user.email, req.bike.id) });
 });
 
-app.post('/api/user/bike-management', requireSession, requireRider, async (req, res) => {
+app.post('/api/user/bike-management', requireSession, requireRider, garage.scope, async (req, res) => {
   const userEmail = req.user.email;
   if (['serviceHistory', 'fuelLogs'].some(k => Object.hasOwn(req.body || {}, k) &&
       (!Array.isArray(req.body[k]) || req.body[k].some(item => !item || typeof item !== 'object')))) {
@@ -429,12 +433,12 @@ app.post('/api/user/bike-management', requireSession, requireRider, async (req, 
       }
     }
   }
-  await req.db.collection('bike_management').updateOne(
-    { userEmail },
+  await req.bike.collection.updateOne(
+    req.bike.where,
     { $set: update, $setOnInsert: { userEmail } },
     { upsert: true }
   );
-  res.json({ success: true, data: await getBikeManagement(req.db, userEmail) });
+  res.json({ success: true, data: await getBikeManagement(req.db, userEmail, req.bike.id) });
 });
 
 app.delete('/api/user/places/:id', requireSession, requireRider, async (req, res) => {

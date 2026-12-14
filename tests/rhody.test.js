@@ -114,6 +114,17 @@ test('isolated MongoDB API workflows', { skip: !process.env.TEST_MONGO }, async 
     await call(path,a,{action:'end'});
     await call(path,b,undefined,404);
   });
+  await t.test('secondary motorcycles isolate service and fuel by owner and motorcycle',async()=>{
+    const {id} = await call('v1/bikes',a,{name:'Roadster'},201);
+    const path = 'user/bike-management?bike='+id;
+    await call(path,b,undefined,404);
+    await call(path,b,{serviceHistory:[]},404);
+    await call(path,a,{serviceHistory:[{odo:10}]});
+    await call('v1/fuel?bike='+id,a,fill,201);
+    assert.equal((await call(path,a)).data.serviceHistory.length,1);
+    assert.equal((await call(path,a)).data.fuelLogs.length,1);
+    assert.equal((await call('user/bike-management',a)).data.fuelLogs.length,0);
+  });
   await t.test('fuel validation and duplicate protection',async()=>{
     await call('v1/fuel',a,{...fill,cost:-1},400);
     await call('v1/fuel',a,fill,201);

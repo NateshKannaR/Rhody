@@ -826,10 +826,14 @@
           </datalist>
 
 
-          <!-- 3D Iframe Viewer Frame -->
+          <a id="bikeReference" class="text-xs text-cyan-300" target="_blank" rel="noreferrer" href="https://sketchfab.com/3d-models/99551e910fac4566bb2555700d6d8404">Open model on Sketchfab ↗</a>
           <div id="cockpit3dFrameWrapper" class="relative w-full h-[280px] sm:h-[380px] md:h-[450px] rounded-xl bg-[#020307] border border-white/[0.06] overflow-hidden group">
-            <iframe id="cockpit3dIframe" title="Motorcycle 3D Digital Twin" class="w-full h-full border-0 rounded-xl" allow="autoplay; fullscreen; xr-spatial-tracking" allowfullscreen mozallowfullscreen="true" webkitallowfullscreen="true" src="https://sketchfab.com/models/99551e910fac4566bb2555700d6d8404/embed?autostart=1&internal=1&ui_infos=0&ui_watermark=0&ui_help=0&ui_settings=0&ui_inspector=0&ui_annotations=0&ui_stop=0&transparent=1&dnt=1"></iframe>
+            <iframe id="cockpit3dIframe" title="Motorcycle 3D Digital Twin" class="w-full h-full border-0 rounded-xl" allow="autoplay; fullscreen; xr-spatial-tracking" allowfullscreen mozallowfullscreen="true" webkitallowfullscreen="true" loading="lazy"></iframe>
             
+            <div id="modelStart" class="absolute inset-0 grid place-content-center bg-slate-950 text-center p-4">
+              <button class="text-cyan-300 font-bold p-4" onclick="reloadBike3dModel()">Load 3D reference model</button>
+              <p class="text-xs text-slate-400">Sketchfab • Model and parts may differ from your motorcycle.</p>
+            </div>
             <!-- Gesture Hint Overlay (fades out on interaction) -->
             <div id="bike3dGestureHint" class="absolute bottom-2.5 left-2.5 pointer-events-none px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md border border-white/10 text-[10px] text-slate-300 flex items-center space-x-1.5 shadow-lg">
               <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 status-pulse"></span>
@@ -960,6 +964,11 @@
 
         </div>
 
+        <div class="flex flex-wrap items-center gap-4 text-sm">
+          <label>Active motorcycle <select id="bikePicker" class="bg-black p-2"></select></label>
+          <form id="addBike"><input name="model" aria-label="New motorcycle name" placeholder="Make and model" required maxlength="80" class="bg-black p-2">
+          <button class="text-cyan-300 p-2">+ Add motorcycle</button></form>
+        </div>
         <!-- 1. FULL TECHNICAL SPECIFICATIONS MATRIX / UNCONFIGURED BANNER -->
         <div class="space-y-3">
           <div class="flex items-center justify-between">
@@ -3343,7 +3352,7 @@
   </div>
 
   <!-- Application Logic -->
-  <script src="/groups.js"></script>
+  <script src="/garage.js"></script><script src="/groups.js"></script>
   <script src="/ride.js"></script>
   <script src="/fuel.js"></script><script src="/fix.js"></script>
   <script src="/app.js?v=3"></script>

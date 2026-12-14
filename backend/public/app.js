@@ -905,7 +905,8 @@ function updateBike3dModel(bikeName, customUid = null) {
 
   // Update Cockpit 3D Iframe
   const cockpitIframe = document.getElementById('cockpit3dIframe');
-  if (cockpitIframe && cockpitIframe.src !== embedUrl) {
+  document.getElementById('bikeReference').href = 'https://sketchfab.com/3d-models/' + uid;
+  if (cockpitIframe && cockpitIframe.hasAttribute('src') && cockpitIframe.src !== embedUrl) {
     cockpitIframe.src = embedUrl;
   }
 
@@ -972,7 +973,8 @@ async function handleCockpitBikeSubmit(event) {
   showToast(`Loaded 3D Twin for ${val}`, 'success');
 
   // If user is authenticated, sync with server profile
-  if (authToken) {
+  saveBikeManagementToStorage();
+  if (authToken && !selectedBike) {
     try {
       fetch('/api/user/profile', {
         method: 'PUT',
@@ -994,10 +996,8 @@ function selectBike3dPreset(presetKey) {
 function reloadBike3dModel() {
   const cockpitIframe = document.getElementById('cockpit3dIframe');
   if (cockpitIframe && current3dBikeUid) {
-    const originalSrc = cockpitIframe.src;
-    cockpitIframe.src = '';
-    setTimeout(() => { cockpitIframe.src = originalSrc; }, 100);
-    showToast('3D Camera Reset', 'info');
+    document.getElementById('modelStart')?.remove();
+    cockpitIframe.src = 'https://sketchfab.com/models/' + current3dBikeUid + '/embed?autostart=1&dnt=1';
   }
 }
 
@@ -1138,7 +1138,7 @@ function renderDashboardBike() {
 
   const isConfigured = Boolean(bikeManagementData && bikeManagementData.isConfigured);
   const bikeName = (bikeManagementData && bikeManagementData.specs && bikeManagementData.specs.makeModel) || riderProfile.bikeModel || '';
-  const bikePlateNum = (bikeManagementData && bikeManagementData.documents && (bikeManagementData.documents.rcNumber || (bikeManagementData.documents.rc && bikeManagementData.documents.rc.number))) || riderProfile.bikePlate || '';
+  const bikePlateNum = (bikeManagementData && bikeManagementData.documents && (bikeManagementData.documents.rcNumber || (bikeManagementData.documents.rc && bikeManagementData.documents.rc.number))) || (!selectedBike && riderProfile.bikePlate) || '';
   const bikeEngine = (bikeManagementData && bikeManagementData.specs && bikeManagementData.specs.engine) || riderProfile.bikeSpecs || '';
   const currentOdo = (bikeManagementData && bikeManagementData.specs && parseFloat(bikeManagementData.specs.currentOdometer)) || 0;
 
@@ -1285,7 +1285,7 @@ function saveProfile() {
 
   if (token) {
     apiRequest('/api/user/profile', {
-      method: 'POST', headers, body: JSON.stringify(riderProfile)
+      method: 'POST', headers, body: JSON.stringify(selectedBike ? { ...riderProfile, bikeModel:undefined, bikePlate:undefined, bikeSpecs:undefined } : riderProfile)
     }).catch(error => showToast(error.message, 'error'));
   }
 }
@@ -1294,7 +1294,7 @@ function saveProfile() {
 // DASHBOARD: MOTORCYCLE WHOLE MANAGEMENT ENGINE (PILLAR 1 & 4)
 // ----------------------------------------------------
 function loadBikeManagementFromStorage() {
-  const cached = localStorage.getItem(accountStorageKey('rhody_bike_management'));
+  const cached = localStorage.getItem(bikeCache());
   if (cached) {
     try {
       const parsed = JSON.parse(cached);
@@ -1306,9 +1306,10 @@ function loadBikeManagementFromStorage() {
 
   const email = currentAuthUser?.email;
   if (!email || currentAuthUser.role === 'parent') return;
-  apiRequest('/api/user/bike-management')
+  apiRequest(bikePath('/api/user/bike-management'))
     .then(({ data }) => {
       if (currentAuthUser?.email !== email) return;
+      if (selectedBike) return;
       bikeManagementData = data;
       saveBikeManagementToStorage(false);
       renderBikeManagement();
@@ -1319,11 +1320,11 @@ function loadBikeManagementFromStorage() {
 
 function saveBikeManagementToStorage(syncBackend = true) {
   try {
-    localStorage.setItem(accountStorageKey('rhody_bike_management'), JSON.stringify(bikeManagementData));
+    localStorage.setItem(bikeCache(), JSON.stringify(bikeManagementData));
   } catch (e) {}
 
   if (syncBackend && authToken) {
-    apiRequest('/api/user/bike-management', {
+    apiRequest(bikePath('/api/user/bike-management'), {
       method: 'POST',
       body: JSON.stringify({ ...bikeManagementData, fuelLogs: undefined })
     }).catch(error => showToast(error.message, 'error'));
@@ -1348,10 +1349,10 @@ function renderBikeManagement() {
 
   if (specEngine) specEngine.textContent = specs.engine || (isConfigured ? 'Standard Specification' : 'Not Configured');
   if (specPower) specPower.textContent = specs.power || (isConfigured ? 'Pending Dyno / Spec' : 'Not Configured');
-  if (specGearbox) specGearbox.textContent = specs.gearbox || (isConfigured ? 'Multi-Plate Clutch' : 'Not Configured');
-  if (specFuelTank) specFuelTank.textContent = specs.frame || specs.chassis || specs.fuelTank || (isConfigured ? 'Tubular Steel Diamond' : 'Not Configured');
-  if (specBrakes) specBrakes.textContent = specs.brakes || (isConfigured ? 'Hydraulic Disc ABS' : 'Not Configured');
-  if (specWeight) specWeight.textContent = specs.kerbWeight || (isConfigured ? 'Motorcycle Mass' : 'Not Configured');
+  if (specGearbox) specGearbox.textContent = specs.gearbox || (isConfigured ? 'Not entered' : 'Not Configured');
+  if (specFuelTank) specFuelTank.textContent = specs.frame || specs.chassis || specs.fuelTank || (isConfigured ? 'Not entered' : 'Not Configured');
+  if (specBrakes) specBrakes.textContent = specs.brakes || (isConfigured ? 'Not entered' : 'Not Configured');
+  if (specWeight) specWeight.textContent = specs.kerbWeight || (isConfigured ? 'Not entered' : 'Not Configured');
   if (odoDisplay) {
     odoDisplay.textContent = curOdo > 0 ? `${curOdo.toLocaleString()} KM` : '0 KM (Setup Pending)';
   }
@@ -1637,7 +1638,8 @@ function submitServiceRecord(e) {
 
 
 function logComponentService(type) {
-  const curOdo = bikeManagementData.specs.currentOdometer || '';
+  const curOdo = bikeManagementData.specs.currentOdometer;
+  if (!curOdo) return showToast('Set the odometer first.', 'info');
   if (!bikeManagementData.components) bikeManagementData.components = {};
 
   if (type === 'oil' && bikeManagementData.components.engineOil) {
@@ -2931,9 +2933,9 @@ function populateSettingsForm() {
   if (nameInput) nameInput.value = riderProfile.name || '';
   if (handleInput) handleInput.value = riderProfile.handle || '';
   if (bioInput) bioInput.value = riderProfile.bio || '';
-  if (bikeInput) bikeInput.value = riderProfile.bikeModel || specs.makeModel || '';
-  if (specsInput) specsInput.value = riderProfile.bikeSpecs || specs.engine || '';
-  if (plateInput) plateInput.value = (docs.rc && docs.rc.number) || docs.rcNumber || riderProfile.bikePlate || '';
+  if (bikeInput) bikeInput.value = specs.makeModel || (!selectedBike && riderProfile.bikeModel) || '';
+  if (specsInput) specsInput.value = specs.engine || (!selectedBike && riderProfile.bikeSpecs) || '';
+  if (plateInput) plateInput.value = (docs.rc && docs.rc.number) || docs.rcNumber || (!selectedBike && riderProfile.bikePlate) || '';
   if (tiresInput) tiresInput.value = riderProfile.tireSetup || '';
   if (parentName) parentName.value = guardianParentConfig.guardianName || riderProfile.emergencyContactName || '';
   if (parentPhone) parentPhone.value = guardianParentConfig.guardianPhone || riderProfile.emergencyContactPhone || '';
@@ -3059,7 +3061,7 @@ async function exportAnalysisRide(format) {
 
 function clearLocalDataCache() {
   if (!confirm('Clear local telemetry cache and re-sync from MongoDB Atlas?')) return;
-  localStorage.removeItem(accountStorageKey('rhody_bike_management'));
+  localStorage.removeItem(bikeCache());
   localStorage.removeItem(accountStorageKey('rhody_saved_places'));
   loadBikeManagementFromStorage();
   refreshRealTrips();
@@ -3320,6 +3322,7 @@ function enterAccount(token, user) {
     parentConnectedRider = user.wardEmail || '';
     switchRole('parent');
   } else {
+    loadGarage();
     openGroup(sessionStorage.getItem(accountStorageKey("ride_group")));
     renderDashboardProfile();
     renderDashboardBike();
@@ -3438,7 +3441,7 @@ function handlePlatformLogout() {
 
   fetch('/api/auth/logout', { method: 'POST', headers: getAuthHeaders(), keepalive: true }).catch(() => {});
 
-  localStorage.removeItem(accountStorageKey('rhody_bike_management'));
+  localStorage.removeItem(bikeCache());
   // Clear all authentication & role tokens
   localStorage.removeItem('rhody_auth_token');
   localStorage.removeItem('rhody_auth_user');
@@ -3705,22 +3708,22 @@ function viewUploadedDoc(type) {
     puc: 'Pollution Under Control (PUC)'
   };
 
-  const docNumber = doc.number || doc.policyNumber || doc.certificateNumber || docs[type + 'Number'] || 'Verified';
-  const expiry = doc.expiry || docs[type + 'Expiry'] || 'Active';
+  const docNumber = doc.number || doc.policyNumber || doc.certificateNumber || docs[type + 'Number'] || 'Number unavailable';
+  const expiry = doc.expiry || docs[type + 'Expiry'] || 'unknown';
 
   if (title) title.textContent = typeLabels[type] || 'Document Scan';
   if (meta) meta.textContent = `${docNumber} • Valid till: ${expiry}`;
 
-  // Default visual SVG badge scan if user saved without image
-  const defaultScanSvg = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400"><rect width="600" height="400" rx="20" fill="%230E131F" stroke="%2300F0FF" stroke-width="3"/><text x="50" y="80" fill="%2300F0FF" font-family="monospace" font-size="24" font-weight="bold">RHODY OFFICIAL LEGAL VAULT</text><text x="50" y="140" fill="%23FFFFFF" font-family="sans-serif" font-size="28" font-weight="900">${typeLabels[type] || type.toUpperCase()}</text><text x="50" y="190" fill="%2394A3B8" font-family="monospace" font-size="18">ID: ${docNumber}</text><text x="50" y="230" fill="%2310B981" font-family="sans-serif" font-size="16" font-weight="bold">VERIFIED COMPLIANCE RECORD</text><text x="50" y="270" fill="%23E2E8F0" font-family="sans-serif" font-size="14">Validity Date: ${expiry}</text><rect x="50" y="320" width="160" height="35" rx="8" fill="%2310B981" fill-opacity="0.2" stroke="%2310B981"/><text x="70" y="343" fill="%2310B981" font-family="sans-serif" font-size="12" font-weight="bold">✓ ACTIVE RECORD</text></svg>`;
-
-  const imageSrc = doc.fileData || defaultScanSvg;
-  if (img) img.src = imageSrc;
-  if (dlBtn) {
-    dlBtn.href = imageSrc;
-    dlBtn.download = doc.fileName || `${type}_document.png`;
+  const hasScan = typeof doc.fileData === 'string' && /^data:image\/(png|jpe?g|webp);base64,/i.test(doc.fileData);
+  img.hidden = dlBtn.hidden = !hasScan;
+  if (hasScan) {
+    img.src = dlBtn.href = doc.fileData;
+    dlBtn.download = doc.fileName || type + '_document';
+  } else {
+    img.removeAttribute('src');
+    dlBtn.removeAttribute('href');
+    meta.textContent += ' • No supported scan attached';
   }
-
   modal.classList.remove('hidden');
 }
 
