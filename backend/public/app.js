@@ -1323,7 +1323,7 @@ function saveBikeManagementToStorage(syncBackend = true) {
   if (syncBackend && authToken) {
     apiRequest('/api/user/bike-management', {
       method: 'POST',
-      body: JSON.stringify(bikeManagementData)
+      body: JSON.stringify({ ...bikeManagementData, fuelLogs: undefined })
     }).catch(error => showToast(error.message, 'error'));
   }
 }
@@ -1474,6 +1474,7 @@ function renderBikeManagement() {
 
   // 4. Service History Ledger
   renderServiceHistoryTable();
+  renderFuelEconomyStats();
 }
 
 function updateComponentHealthBar(compKey, compObj, curOdo, isConfigured = true) {
@@ -1573,11 +1574,6 @@ function renderServiceHistoryTable() {
   }).join('');
 }
 
-function renderFuelEconomyStats() {
-  // Fuel & mileage calculations removed per user preference
-}
-
-// ----------------------------------------------------
 // SERVICE & FUEL LOG MODAL HANDLERS
 // ----------------------------------------------------
 function openServiceLogModal() {
@@ -1587,7 +1583,7 @@ function openServiceLogModal() {
 
   const odoInput = document.getElementById('srvOdometer');
   if (odoInput && bikeManagementData.specs) {
-    odoInput.value = bikeManagementData.specs.currentOdometer || 14850;
+    odoInput.value = bikeManagementData.specs.currentOdometer || '';
   }
   const dateInput = document.getElementById('srvDate');
   if (dateInput) {
@@ -1637,12 +1633,9 @@ function submitServiceRecord(e) {
   showToast('Service record recorded in maintenance ledger!', 'success');
 }
 
-function openFuelLogModal() {}
-function closeFuelLogModal() {}
-function submitFuelRecord(e) { if (e && e.preventDefault) e.preventDefault(); }
 
 function logComponentService(type) {
-  const curOdo = bikeManagementData.specs.currentOdometer || 14850;
+  const curOdo = bikeManagementData.specs.currentOdometer || '';
   if (!bikeManagementData.components) bikeManagementData.components = {};
 
   if (type === 'oil' && bikeManagementData.components.engineOil) {

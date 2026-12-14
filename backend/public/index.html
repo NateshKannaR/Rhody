@@ -1365,7 +1365,25 @@
           </div>
         </div>
 
-        <!-- 4. PAST SERVICE HISTORY LOG -->
+        <section class="space-y-3 rounded-2xl bg-black/40 p-5 text-sm text-slate-300">
+          <button class="float-right text-cyan-300" onclick="openFuelLogModal()">+ Log fuel</button>
+          <h3 class="font-bold text-white">Fuel ledger</h3>
+          <p id="fuelStats"></p><details><summary>Fill history</summary><p class="whitespace-pre-line" id="fuelHistory"></p></details>
+          <h4>Fuel and service spending by month</h4><p id="monthlySpend"></p>
+        </section>
+        <dialog id="fillDialog" class="m-auto p-6 rounded-xl bg-slate-900 text-white">
+          <form class="grid gap-4" onsubmit="submitFuelRecord(event)">
+            <h3>Log fuel</h3>
+            <label>Fill date <input class="text-black" name="date" type="date" required></label>
+            <label>Odometer (km) <input class="text-black" name="odo" type="number" step="0.1" min="0" required></label>
+            <label>Litres <input class="text-black" name="litres" type="number" step="0.001" min="0.001" required></label>
+            <label>Total (₹) <input class="text-black" name="cost" type="number" step="0.01" min="0" required></label>
+            <label><input type="checkbox" name="full"> Filled to full tank</label>
+            <output id="fillError" class="text-rose-300"></output>
+            <button name="save" class="text-cyan-300">Save fill</button>
+            <button type="button" onclick="closeFuelLogModal()">Cancel</button>
+          </form>
+        </dialog>
         <div class="w-full bg-[#07090E]/80 p-5 rounded-2xl border border-white/[0.08] space-y-3 pt-1">
           <div class="flex items-center justify-between border-b border-white/[0.08] pb-3">
             <div>
@@ -3321,7 +3339,7 @@
   </div>
 
   <!-- Application Logic -->
-  <script src="/fix.js"></script>
+  <script src="/fuel.js"></script><script src="/fix.js"></script>
   <script src="/app.js?v=3"></script>
 </body>
 </html>

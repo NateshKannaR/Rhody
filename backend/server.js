@@ -379,6 +379,20 @@ async function getBikeManagement(database, userEmail) {
   };
 }
 
+app.post('/api/v1/fuel', requireSession, requireRider, async (req, res) => {
+  if (!require('./public/fuel').validFill(req.body)) return res.status(400).json({ error: 'Invalid fill details.' });
+  const { date, odo, litres, cost, full } = req.body;
+  const userEmail = req.user.email;
+  const bikes = req.db.collection('bike_management');
+  await bikes.updateOne({ userEmail }, { $setOnInsert: { userEmail, data: { fuelLogs: [] } } }, { upsert: true });
+  const saved = await bikes.updateOne({ userEmail, 'data.fuelLogs.odo': { $ne: odo } }, {
+    $push: { 'data.fuelLogs': { id: crypto.randomUUID(), date, odo, litres, cost, full } },
+    $max: { 'data.specs.currentOdometer': odo }, $set: { updatedAt: new Date() }
+  });
+  if (!saved.modifiedCount) return res.status(409).json({ error: 'A fill already exists at that odometer reading.' });
+  res.status(201).json({ data: await getBikeManagement(req.db, userEmail) });
+});
+
 app.get('/api/user/bike-management', requireSession, requireRider, async (req, res) => {
   res.json({ success: true, data: await getBikeManagement(req.db, req.user.email) });
 });
