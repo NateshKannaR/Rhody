@@ -3435,6 +3435,7 @@ function handlePlatformLogout() {
 
   fetch('/api/auth/logout', { method: 'POST', headers: getAuthHeaders(), keepalive: true }).catch(() => {});
 
+  localStorage.removeItem(accountStorageKey('rhody_bike_management'));
   // Clear all authentication & role tokens
   localStorage.removeItem('rhody_auth_token');
   localStorage.removeItem('rhody_auth_user');
@@ -3447,8 +3448,11 @@ function handlePlatformLogout() {
 
   authToken = null;
   currentAuthUser = null;
-
-  void revokeRideLink();
+  rideLink = null;
+  if (isCrashDetectionActive) cancelCrashEmergency();
+  document.getElementById('impactOptIn').checked = false;
+  document.getElementById('guardianAccess').replaceChildren();
+  mountReplay([]);
   isTripRecording = false;
   isTripPaused = false;
   clearInterval(tripTimerInterval);

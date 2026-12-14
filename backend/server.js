@@ -7,6 +7,7 @@ const crypto = require('crypto');
 const { promisify } = require('node:util');
 const scrypt = promisify(crypto.scrypt);
 
+const vault = require('./vault');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
@@ -239,7 +240,11 @@ app.post('/api/auth/login', async (req, res) => {
 
 app.post('/api/auth/logout', async (req, res) => {
   const token = requestToken(req);
-  if (token) await req.db.collection('sessions').deleteOne({ _id: sessionKey(token) });
+  if (token) {
+    const user = await findSessionUser(req);
+    await req.db.collection('sessions').deleteOne({ _id: sessionKey(token) });
+    if (user) await req.db.collection('ride_links').deleteMany({ userEmail: user.email });
+  }
   res.status(204).end();
 });
 
@@ -372,11 +377,15 @@ const defaultBikeManagement = {
 
 async function getBikeManagement(database, userEmail) {
   const record = await database.collection('bike_management').findOne({ userEmail });
+  const documents = { ...defaultBikeManagement.documents };
+  for (const [name, value] of Object.entries(record?.data?.documents || {})) {
+    if (Object.hasOwn(documents, name)) documents[name] = vault.open(value, 'document/' + userEmail + '/' + name);
+  }
   return {
     ...defaultBikeManagement,
     ...record?.data,
     specs: { ...defaultBikeManagement.specs, ...record?.data?.specs },
-    documents: { ...defaultBikeManagement.documents, ...record?.data?.documents }
+    documents
   };
 }
 
@@ -400,6 +409,10 @@ app.get('/api/user/bike-management', requireSession, requireRider, async (req, r
 
 app.post('/api/user/bike-management', requireSession, requireRider, async (req, res) => {
   const userEmail = req.user.email;
+  if (['serviceHistory', 'fuelLogs'].some(k => Object.hasOwn(req.body || {}, k) &&
+      (!Array.isArray(req.body[k]) || req.body[k].some(item => !item || typeof item !== 'object')))) {
+    return res.status(400).json({ error: 'Invalid ledger.' });
+  }
   const update = { updatedAt: new Date() };
   // Android sends selected fields. Update those fields without replacing web-managed records.
   for (const key of ['isConfigured', 'serviceHistory', 'fuelLogs']) {
@@ -408,7 +421,10 @@ app.post('/api/user/bike-management', requireSession, requireRider, async (req, 
   for (const section of ['specs', 'components', 'documents']) {
     for (const key of Object.keys(defaultBikeManagement[section])) {
       if (Object.hasOwn(req.body?.[section] || {}, key)) {
-        update[`data.${section}.${key}`] = req.body[section][key];
+        const value = req.body[section][key];
+        if (value?.rhodySealed) return res.status(400).json({ error: 'Invalid document value.' });
+        update[`data.${section}.${key}`] = section === 'documents'
+          ? vault.seal(value, 'document/' + userEmail + '/' + key) : value;
       }
     }
   }
@@ -802,10 +818,11 @@ app.get('/api/parent/rider-status', requireSession, requireGuardian, async (req,
   });
 });
 
-function guardianNotifications(database, riderEmail, parentEmail) {
-  return database.collection('parent_notifications')
+async function guardianNotifications(database, riderEmail, parentEmail) {
+  const list = await database.collection('parent_notifications')
     .find({ riderEmail, dismissedBy: { $ne: parentEmail } })
     .sort({ timestamp: -1 }).limit(50).toArray();
+  return list.map(n => vault.unwrap(n, 'notification'));
 }
 
 app.delete('/api/parent/notifications/:id', requireSession, requireGuardian, async (req, res) => {

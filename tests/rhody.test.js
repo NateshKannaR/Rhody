@@ -27,6 +27,7 @@ test('acceleration uses seconds and SI units and skips duplicates and long gaps'
 });
 
 test('isolated MongoDB API workflows', { skip: !process.env.TEST_MONGO }, async t => {
+  process.env.RHODY_DATA_KEY = require('node:crypto').randomBytes(32).toString('hex');
   process.env.MONGODB_URI = process.env.TEST_MONGO;
   process.env.MONGODB_DB = 'rhody_test_' + crypto.randomUUID().replaceAll('-','');
   const app = require('../backend/server');
@@ -65,6 +66,8 @@ test('isolated MongoDB API workflows', { skip: !process.env.TEST_MONGO }, async 
   });
   await t.test('guardian consent, access scope and revocation',async()=>{
     const status = ()=>call('parent/rider-status',g);
+    await call('user/bike-management',a,{documents:{dl:{number:'ABC'}}});
+    assert.equal((await call('user/bike-management',a)).data.documents.dl.number,'ABC');
     assert.equal((await status()).authorized,false);
     const requestId = (await call('rider/guardian-requests',a)).requests[0].id;
     const respond = 'rider/respond-guardian-request';
@@ -104,4 +107,15 @@ test('isolated MongoDB API workflows', { skip: !process.env.TEST_MONGO }, async 
     assert.equal((await call('trips/'+tripId,a)).points.length,1);
     await call('trips/'+tripId,b,undefined,404);
   });
+});
+
+test('storage encryption binds records to their account and accepts legacy reads', () => {
+  const vault = require('../backend/vault');
+  process.env.RHODY_DATA_KEY = require('node:crypto').randomBytes(32).toString('hex');
+  const original = { number: 'private-number' };
+  const envelope = vault.seal(original,'owner');
+  assert.ok(!JSON.stringify(envelope).includes(original.number));
+  assert.deepEqual(vault.open(envelope,'owner'),original);
+  assert.throws(()=>vault.open(envelope,'other'));
+  assert.deepEqual(vault.open(original,'owner'),original);
 });
