@@ -1,247 +1,127 @@
-# Rhody — Precision Motorcycle Telemetry, IMU Lean Angle & Parent Live Safety
+# RHODY 2.0
 
-[![Release](https://img.shields.io/github/v/release/NateshKannaR/Rhody?color=10B981&label=Release)](https://github.com/NateshKannaR/Rhody/releases/latest)
-[![Download APK](https://img.shields.io/badge/Download-Android%20APK%20(v1.0.0)-2563EB?logo=android&logoColor=white)](https://github.com/NateshKannaR/Rhody/releases/download/v1.0.0/Rhody-v1.0.0.apk)
-[![Cloud Web Cockpit](https://img.shields.io/badge/Web%20Cockpit-rhodyy.vercel.app-10B981)](https://rhodyy.vercel.app)
-[![Android](https://img.shields.io/badge/Platform-Android%208.0%2B%20(API%2026%2B)-3DDC84?logo=android&logoColor=white)](https://github.com/NateshKannaR/Rhody)
+Motorcycle ride recording, replay, ownership records and consent-based location sharing. This is a development milestone. It has no safety certification.
 
-**Rhody** is a native Android precision motorcycle telemetry computer and companion cloud telemetry platform. Engineered for sport riders, track-day racers, and touring enthusiasts, Rhody combines Android IMU sensor fusion (`TYPE_GYROSCOPE`, `TYPE_ACCELEROMETER`, `TYPE_GRAVITY`, `TYPE_ROTATION_VECTOR`) with high-frequency GPS tracking to measure real-time motorcycle **lean angle (degrees left/right)**, **lateral & longitudinal G-forces**, **sub-second sprint acceleration timers (0-60 & 0-100 km/h)**, and **Guardian Parent Live Tracking**.
+[Web application](https://rhodyy.vercel.app) · [Published Android release](https://github.com/NateshKannaR/Rhody/releases/latest) · [Implementation notes](docs/upgrade.md)
 
----
+![Desktop guest experience](screenshots/home-1440.jpg)
 
-## 📥 Download the App
+[Mobile web screenshot](screenshots/home-390.jpg) · [Android dashboard](screenshots/dashboard.jpg) · [Android trip screen](screenshots/live_trip.jpg) · [Android analytics](screenshots/analytics.jpg)
 
-| Package | Version | Direct Download | Release Details |
-| :--- | :---: | :---: | :---: |
-| **Rhody Android Mobile App (.apk)** | `v1.0.0` | [⬇️ **Download Rhody-v1.0.0.apk**](https://github.com/NateshKannaR/Rhody/releases/download/v1.0.0/Rhody-v1.0.0.apk) | [GitHub Releases](https://github.com/NateshKannaR/Rhody/releases/latest) |
-| **Web Telemetry & Parent Cockpit** | Live Cloud | [🌐 **rhodyy.vercel.app**](https://rhodyy.vercel.app) | Real-time browser telemetry & Atlas sync |
+The Android screenshots and published APK are from the earlier release. Build the current source to test these changes. Legacy trip-ID links no longer grant location access. Both the sender and server should use the updated sharing protocol.
 
-```bash
-# Quick Install via ADB
-adb install -r Rhody-v1.0.0.apk
-```
+## Getting started
 
----
+Use Node 22 or 24 and MongoDB 7 or a compatible Atlas cluster. From the repository root, run the following with a local test database.
 
-## 🎬 2-Minute Video Walkthrough: The Problem, The Solution & How It Works
-
-> Watch the full **2-minute video presentation** explaining why generic GPS apps fall short for motorcyclists, how Rhody transforms any Android smartphone into an IMU telemetry cockpit, and how Guardian Parent Tracking delivers real-time peace of mind.
-
-<p align="center">
-  <a href="https://github.com/NateshKannaR/Rhody/blob/main/docs/rhody_overview_2min.mp4" target="_blank">
-    <img src="docs/rhody_demo_preview.gif" width="760" alt="Rhody 2-Minute Video Walkthrough Preview" style="border-radius: 12px; border: 1px solid #1F2636; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);" />
-  </a>
-  <br>
-  <em>▶️ <strong><a href="https://github.com/NateshKannaR/Rhody/blob/main/docs/rhody_overview_2min.mp4">Click to Watch / Stream Full Video in GitHub Web Player</a></strong> &bull; <a href="https://github.com/NateshKannaR/Rhody/releases/download/v1.0.0/Rhody-Demo-2Min.mp4">⬇️ Direct File Download (.mp4)</a></em>
-</p>
-
-### ⏱️ Video Storyboard & Chapter Breakdown
-
-| Chapter | Timestamp | Phase | What's Covered |
-| :---: | :---: | :--- | :--- |
-| **01** | `0:00 - 0:14` | **The Vision** | Motorcycle freedom on the open road meets modern rider safety concerns & family peace of mind. |
-| **02** | `0:14 - 0:35` | **The Core Problem** | • **Parent Anxiety**: Loved ones worry with zero visibility during highway commutes or weekend mountain runs.<br>• **Generic GPS Inadequacy**: Google Maps and fitness apps lack motorcycle lean angle, 0-100 sprint acceleration splits, and moving vs. stopped status.<br>• **Hardware Costs**: Dedicated motorsport data-loggers cost $400 - $1,000+ with complex wiring. |
-| **03** | `0:35 - 0:54` | **The Solution** | How Rhody turns an everyday Android smartphone mounted on handlebars into an executive telemetry cockpit using internal IMU gyroscopes + GPS. |
-| **04** | `0:54 - 1:13` | **Step 1: Cockpit HUD** | High-contrast digital speedometer (0-160 km/h), aviation dual-axis G-force reticle, and automated standing launch 0-60 & 0-100 km/h split timers. |
-| **05** | `1:13 - 1:33` | **Step 2: Guardian Parent Safety** | • **1-Tap Share**: Rider sends a private link via WhatsApp or SMS.<br>• **Zero Login / Zero App**: Parents open their web browser to view live speed, bike moving vs. stopped status, battery %, and live GPS beacon. |
-| **06** | `1:33 - 1:48` | **Step 3: Post-Ride Telemetry** | Maximum motorcycle cornering lean angle (`42° Left / 38° Right`), speed vs. distance elevation curves, GPX export, and cloud sync. |
-| **07** | `1:48 - 2:00` | **Get Started / Download** | Official Android APK release (`v1.0.0`), direct download link (`rhodyy.vercel.app/apk`), and open source GitHub repo. |
-
----
-
-## 📱 Mobile App Screenshots
-
-| Dashboard Cockpit & Speedometer | Live Ride & Parent Guardian Tracking | Performance Telemetry & Lean Angle |
-| :---: | :---: | :---: |
-| <img src="screenshots/dashboard.jpg" width="270" alt="Rhody Dashboard & Speedometer" /> | <img src="screenshots/live_trip.jpg" width="270" alt="Rhody Live Ride & Parent Safety Beacon" /> | <img src="screenshots/analytics.jpg" width="270" alt="Rhody Lean Angle & Performance Analytics" /> |
-| Circular Speedometer, G-Force Radar & 0-60/0-100 Sprint Timers | Live Vector Map Route, Real-Time Velocity & Parent Safety Beacon | Lean Angle Cornering Gauge (42° L / 38° R) & Elevation Profile |
-
----
-
-## 🚀 Key Features
-
-### 1. Motorcycle Lean Angle & Cornering Telemetry
-- **Hardware IMU Sensor Fusion**: Utilizes Android `SensorManager` with `Sensor.TYPE_ROTATION_VECTOR`, `Sensor.TYPE_GYROSCOPE`, `Sensor.TYPE_GRAVITY`, and `Sensor.TYPE_ACCELEROMETER`.
-- **Dynamic Phone Mount Calibration**: Zero out baseline phone tilt with one tap in your motorcycle handlebar or tank mount.
-- **Cornering Peak Hold**: Automatically captures maximum lean angle for both left and right turns (`42° L / 38° R`) with colored stability thresholds.
-
-### 2. 🛡️ Guardian Parent Live Tracking
-- **Peace of Mind for Parents**: Parents can watch the rider's progress in real-time on any phone or PC browser via `rhodyy.vercel.app`.
-- **Live Status Heartbeat**: Displays whether the motorcycle is **MOVING** or **STOPPED**, current speed (km/h), live GPS pin, and battery status.
-- **One-Click Share**: Riders can copy and share their live tracking link directly from the app.
-
-### 3. Modern, Neat & Clean Native Android UI
-- **Executive Slate & Cobalt Theme**: Glare-free dark UI designed for daylight readability on motorcycle mounts.
-- **Dynamic Speedometer Gauge**: High-contrast circular analog/digital speedometer gauge with real-time speed in km/h (`mps * 3.6`), dynamic color transitions, acceleration arcs, and session peak speed indicators.
-- **Modern Adaptive App Icon**: High-definition vector adaptive icon (`res/mipmap-anydpi-v26/ic_launcher.xml`) with dark titanium background, neon cyan pulse telemetry line, and electric velocity needle.
-
-### 4. Advanced Performance Telemetry
-- **G-Force Telemetry Meter**: Aviation crosshair radar widget displaying real-time lateral cornering Gs and longitudinal acceleration/braking Gs, backed by Android `SensorManager` (`Sensor.TYPE_LINEAR_ACCELERATION` / `Sensor.TYPE_ACCELEROMETER`) with GPS velocity derivative fallback.
-- **Sprint Acceleration Timers (0–60 km/h & 0–100 km/h)**: Sub-second accurate standing launch detection with linear speed-time interpolation and false-pull abort filtering.
-- **Elevation & Topography Tracking**: Altitudes recorded and plotted across every track point.
-
-### 5. Companion Web Platform & MongoDB Atlas Integration
-- **Direct MongoDB Atlas Cloud Sync**: Integrated with MongoDB Atlas cluster:
-  ```
-  MONGODB_URI
-  ```
-- **Companion Web Dashboard (`backend/public/index.html`)**:
-  - Interactive Leaflet dark-mode map with speed gradient polylines and scrubber point inspection.
-  - Interactive Chart.js speed vs distance elevation profile with crosshair sync.
-  - Standing-start sprint timer breakdown (0-60 km/h, 0-100 km/h).
-  - Cloud trip manager, single-click GPX and CSV web exports, and live Atlas sync status.
-- **One-Tap Cloud Sync from Android**:
-  - Single-trip sync with live progress feedback in `TripDetailScreen`.
-  - Batch "Sync All to MongoDB" in `HistoryScreen`.
-  - Fully offline-first: app continues recording and saving to Room database even when offline.
-
-### 6. Robust Core Tracking Engine
-- **Android 14+ Foreground Service**:
-  - Declared with `android:foregroundServiceType="location"`.
-  - Immediate promotion to foreground in `onStartCommand` to prevent Android ANRs.
-  - Acquires `PowerManager.PARTIAL_WAKE_LOCK` for continuous screen-off/pocket recording.
-  - Rich notifications with live speed, distance, timer, and Pause/Resume/Finish controls.
-  - Automatic trip recovery across app restarts.
-- **GpsQualityFilter**:
-  - Rejects fixes with horizontal accuracy > 25 meters.
-  - Filters impossible teleportation jumps (> 250 km/h).
-  - Eliminates stationary GPS drift at traffic lights or when parked (< 1.5m at < 0.5 m/s).
-  - Sanitizes invalid coordinates, duplicate timestamps, and out-of-order time-travel fixes.
-- **Interactive Vector Maps (MapLibre Native)**:
-  - Vector tile rendering powered by OpenFreeMap Liberty (zero API keys required).
-  - Camera auto-follow and manual recenter controls.
-- **Interactive Speed-versus-Distance Graph**:
-  - Touch-scrubbable Canvas chart with distance (km) on X-axis and speed (km/h) on Y-axis.
-  - Peak speed indicator callouts and downsampled area fills.
-- **Export & Sharing**:
-  - **GPX 1.1 Export**: Compliant GPX XML with `<trk>`, `<trkseg>`, `<trkpt>`, elevation `<ele>`, ISO 8601 timestamps, and `<extensions>` (`<speed>`, `<accuracy>`).
-  - **CSV Export**: Clean CSV with headers and per-point coordinates, speed, distance, and altitude.
-
----
-
-## 🏗️ Architecture & Technology Stack
-
-```
-Rhody
-├── app/src/main/java/com/roadpulse/app/
-│   ├── data
-│   │   ├── database       # Room Entities (TripEntity, TrackPointEntity), DAOs, RoadPulseDatabase
-│   │   ├── repository     # TripRepository, Coroutine Dispatchers, local transactions
-│   │   └── sync           # CloudSyncManager (HTTP JSON sync to MongoDB Atlas API)
-│   ├── domain
-│   │   ├── calculator     # TripCalculator (Haversine math), SprintTimerCalculator (0-60, 0-100)
-│   │   ├── filter         # GpsQualityFilter & FilterConfig (jump & jitter filtering)
-│   │   └── model          # TripStatus, GpsStatus, GpsLocationFix, TripMetrics, GForceData, LeanAngleData
-│   ├── service            # TripRecordingService (Foreground Service, WakeLock, IMU Sensor Fusion)
-│   │                      # TripRecordingController (StateFlow event bus, singleton coordinator)
-│   ├── export             # GpxExporter, CsvExporter, ExportManager (FileProvider)
-│   └── ui
-│       ├── components     # SpeedometerGauge, StatCard, GpsStatusBadge, GForceMeter, LeanAngleGauge, InteractiveSpeedChart, RouteMapView
-│       ├── map            # MapConfig (OpenFreeMap style configuration)
-│       ├── navigation     # Screen definitions, BottomBar
-│       ├── screens        # Dashboard, LiveTrip, Analytics, History, TripDetail, Account
-│       └── theme          # Slate Dark Theme (Slate, Cobalt Blue, Emerald Green, Amber, Rose)
-└── backend/               # Companion Web Service & MongoDB Atlas Backend
-    ├── server.js          # Express.js API connected to MongoDB Atlas
-    └── public/
-        └── index.html     # High-tech Dark Mode Web Dashboard (Leaflet + Chart.js + Tailwind)
-```
-
-- **Android App**: Kotlin 1.9.24, Jetpack Compose (BOM 2024.05.00), Room 2.6.1, MapLibre Native 11.0.0, Coroutines & StateFlow.
-- **Web Backend**: Node.js, Express.js, MongoDB Node.js driver, Leaflet 1.9.4, Chart.js, Tailwind CSS.
-- **Database**: MongoDB Atlas (`roadpulse` database by default) & Android Local SQLite/Room.
-
----
-
-## 🛠️ Build and Running Instructions
-
-### 1. Run the Companion Web Platform & MongoDB Backend
-In the project root:
-```bash
-cd backend
+```sh
 npm ci
+export MONGODB_URI=mongodb://127.0.0.1:27017
+export MONGODB_DB=rhody_local
+export RHODY_DATA_KEY="$(openssl rand -hex 32)"
 npm start
 ```
-Set `MONGODB_URI` in your shell or in a local `backend/.env` file before starting the server. On Vercel, set the same variable in **Project Settings → Environment Variables → Production** and deploy. The database defaults to `roadpulse`. Set `MONGODB_DB` only when using a different database name.
 
-The API uses the database user to read and write Rhody records and create the required indexes. A successful readiness check returns HTTP 200 with `{"status":"online"}`. The website is served on:
-```
-http://localhost:3000
-```
-Status endpoint:
-```
-http://localhost:3000/api/status
-```
+The generated key is for a disposable environment. Preserve the same key between restarts if retaining records. Open http://localhost:3000 for the public demo. Go to /index.html for sign-in and registration. The demo uses generated samples and never writes them to a rider account. GPS and device sensors require a secure context and permission.
 
-### 2. Build the Native Android APK
+| Server variable | Purpose |
+| --- | --- |
+| MONGODB_URI | Required for cloud APIs. Keep connection credentials on the server. |
+| MONGODB_DB | Defaults to roadpulse. |
+| RHODY_DATA_KEY | Persistent 32-byte secret encoded as 64 hex characters. Set before storing sensitive production data. |
+| ALLOWED_ORIGINS | Optional comma-separated exact browser origins for cross-origin clients. Same-origin use needs no entry. |
+| PORT | Local listener, default 3000. |
+| TEST_MONGO | Dedicated local MongoDB URI for integration tests only. |
 
-Install JDK 17 and Android SDK 34, then set `JAVA_HOME` and `ANDROID_HOME` for your system.
-```bash
-bash ./gradlew assembleDebug
-```
-The compiled, production-ready debug APK is generated at:
-```
-app/build/outputs/apk/debug/app-debug.apk
+### Android
+
+Use JDK 17, Android SDK 34, Build Tools 34.0.0 and Gradle 8.7. Set JAVA_HOME and ANDROID_HOME, then run the following from the root.
+
+```sh
+bash gradlew testDebugUnitTest assembleDebug
 ```
 
-### 3. Run Unit Tests
-```bash
-JAVA_HOME=/home/natesh/.tools/jdk-17 ANDROID_HOME=/home/natesh/android-sdk ./gradlew testDebugUnitTest
+The debug APK is at app/build/outputs/apk/debug/app-debug.apk. Android 8 or newer is required. The default API host is https://rhodyy.vercel.app. Select a trusted HTTPS backend for testing. Grant precise location for recording and notification permission for service controls. Test with the motorcycle parked first. Keystore protects the session token and migrates the old preference on startup. If credentials cannot be opened, sign in again.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  GPS[GPS and phone motion] --> Service[Android foreground service]
+  Service --> Room[(Room)]
+  Room --> Sync[CloudSyncManager]
+  Sync --> API[Express on Vercel]
+  Browser[Web cockpit and garage] --> API
+  Guardian[Guardian and group views] -->|HTTPS polling| API
+  API --> Atlas[(MongoDB Atlas)]
+  Demo[Guest samples] --> Replay[Local replay renderer]
+  Browser --> Replay
 ```
-Runs the automated test suite including:
-- Geodesic Haversine distance tests
-- Speed conversions (m/s ↔ km/h)
-- Moving vs overall average speeds
-- GPS quality filter jitter and jump filtering (7 test scenarios)
-- Trip state machine lifecycle and persistence
-- GPX 1.1 and CSV export formatting
-- SprintTimerCalculator 0-60 and 0-100 km/h standing launch detection
 
-### 4. Install onto Phone via ADB
-```bash
-adb install -r app/build/outputs/apk/debug/app-debug.apk
+Express serves the public site, protected client and JSON routes. Sessions, sharing grants, incidents, notifications and ride batches persist in MongoDB. Clients poll for updates. No long-lived WebSocket server is required.
+
+### Rider workflows
+
+- **Record and recover.** Start recording explicitly. Web GPS filtering accepts recent samples with reported horizontal accuracy up to 25 m. Optional IndexedDB storage retains completed unsynced rides on this device. Sign in again to retry or discard them. Browser recovery does not preserve an interrupted recording. Android uses Room.
+- **Time Machine.** Choose a ride in Analysis. Scrub or play the GPS trace at variable speed, jump to speed changes and download a report. The route is a local 2D projection. Missing readings appear as dashes in replay. Acceleration uses speed differences over at most five seconds. The event threshold of 2.5 m/s² is a review aid.
+- **Copilot.** Ask about weekly distance, the selected ride, braking, service, fuel or odometer records. Answers use keyword rules. Compare two rides by distance, duration and speed-change variation. No external model receives ride data.
+- **Garage.** Add motorcycles on the web. Android and guardian summaries use the primary motorcycle. Enter the manual reference, last service reading and distance interval. The system does not verify the source or diagnose wear. Track every fill between two full tanks to estimate km/L. Monthly totals include recorded service and fuel costs in INR.
+- **Guardian.** Approve requests on Dashboard and revoke approved access there. Guardians can see recent summaries, renewal dates, available telemetry and alerts. They cannot download identity scans through the status API. One-hour links are separate bearer grants. Anyone with the link can see current updates. Replacing a link invalidates its predecessor.
+- **Groups.** Under Guardian, create a meeting point or request access with an invite code. The host approves each request. Members choose whether to share their current recording. End the group to stop access for everyone. It also expires after six hours.
+- **Incident review.** The experimental web countdown requires opt-in, active recording, fresh phone tilt and impact signals. Cancel within 30 seconds. Drills stay local. The API stores available speed and tilt samples around the trigger. Recent incidents appear under Guardian. Android has a practice dialog.
+
+## API guide
+
+Send JSON and an Authorization header containing Bearer followed by the session token. Register and login issue a token. All protected data is scoped by the server session. Existing unversioned routes remain for Android compatibility.
+
+| Method and path | Behavior |
+| --- | --- |
+| POST /api/auth/register, /api/auth/login | Email and password. Registration also accepts name, role and wardCodeOrEmail. |
+| GET /api/auth/me, POST /api/auth/logout | Session lookup and revocation. Online logout also removes the rider’s public links. |
+| GET /api/status | Database readiness check. |
+| POST /api/trips/sync | Send a trip with startTime and a points array. Retry with stable identifiers, title and start time. |
+| GET /api/trips, GET or DELETE /api/trips/:id | Owner history, ride details or removal. |
+| GET /api/trips/:id/export/:format | CSV or GPX export. |
+| POST /api/trips/:id/live | Rider beacon. Use epoch milliseconds for fixTimestamp and metres for accuracyMeters. |
+| POST or DELETE /api/trips/:id/share | Issue or revoke a one-hour link. |
+| GET /api/v1/shared-ride | Supply the fragment secret in X-Ride-Link. Updates older than 30 seconds are unavailable. |
+| POST /api/parent/connect-rider, GET /api/parent/rider-status | Request access and poll the guardian dashboard. |
+| GET /api/rider/guardian-requests, POST /api/rider/respond-guardian-request | Review links and send requestId with approved, rejected or revoked action. |
+| POST /api/v1/groups, GET or POST /api/v1/groups/:id | POST meeting to create. GET by ID for status. POST by ID with join, approve, share, leave or end action. |
+| GET or POST /api/v1/bikes | List additional bikes or create one with name. |
+| GET or POST /api/user/bike-management | Primary profile by default. Append ?bike=UUID for a secondary bike. |
+| POST /api/v1/fuel | Same bike selector. Send date (YYYY-MM-DD), odo, litres, cost and full (boolean). |
+| POST /api/emergency/crash-event | impactG and rollAngle with optional speedKmh, samples and qualified GPS. Unavailable location produces no map URL. |
+| GET /api/telemetry/advanced-metrics | Rider’s five most recent incidents. Unavailable advanced measurements remain null. |
+
+## Deployment and privacy
+
+Use the repository root on Vercel with the existing vercel.json. Set server secrets separately for preview and production. Grant the Atlas application account permission to create indexes and read/write its database. Verify /api/status, register disposable test accounts and validate approval, revocation and recording on a preview deployment before real use.
+
+With RHODY_DATA_KEY configured, new document fields, incident details and notification payloads use AES-256-GCM. Legacy plaintext remains readable. Existing data is not bulk-migrated. Without the key, legacy plaintext writes remain enabled for compatibility. Back up the key securely. Losing it makes sealed data unreadable. Rotation needs a migration. Database metadata, tracks, browser session storage, local caches and Room are outside this field encryption. Restrict database access and use trusted devices. The browser can contact third parties for maps, weather, videos and models. Weather requests can include GPS coordinates.
+
+Do not interact while riding. Review acceleration splits only for closed-course recordings. Phone orientation depends on the mount. GPS can drift. A missing alert or finished recording cannot establish safety. Incident alerts depend on connectivity and dashboard polling. They do not contact emergency services. No phone, SMS or push delivery is guaranteed. Call local emergency services directly when needed.
+
+## Validation
+
+```sh
+TEST_MONGO=mongodb://127.0.0.1:27017 npm test
+python -m pip install playwright
+# With a separate local server running against a disposable database
+CHROME=/usr/bin/chromium python tests/browser.py
 ```
 
----
+The integration test uses a random rhody_test database and drops that database on completion. Without TEST_MONGO, database tests are skipped. Browser tests create test accounts and rides on localhost. Use a disposable server.
 
-## 🔐 Email ID Authentication & MongoDB Atlas Cloud
+| Local check | Result |
+| --- | --- |
+| Node test runner with MongoDB 7 | 13 passing results including the integration suite, no skips |
+| Chromium at 390 and 1440 px | Guest playback, report, registration, bike isolation, fuel, manual schedule, group creation and end, drill isolation, recovery, comparison and weekly query passed |
+| Android debug build and Gradle unit tests | APK built, 25 passed |
+| npm audit at repository root | No known vulnerabilities reported for the installed production dependency tree |
 
-Rhody supports unified user accounts powered by MongoDB Atlas:
+### Remaining validation and development
 
-### Features & Security
-- **Email ID Registration & Login**: Drivers and riders can sign up with their email and password.
-- **Password hashing**: New accounts use salted scrypt. Existing passwords migrate to scrypt after a successful sign-in.
-- **Database-backed sessions**: Rhody stores a hash of each random bearer token in MongoDB. Sessions expire after 30 days and are revoked on sign-out when online. Users with sessions from an older release need to sign in again.
-- **User-Filtered Cloud Trips**: When logged in, both the Android app and the Web Dashboard query and synchronize trips specific to the logged-in email.
-- **Native Android Account Screen**:
-  - Accessible via the Account tab (bottom navigation) or the top header profile pill.
-  - One-tap toggle between Sign In and Account Creation.
-  - Active MongoDB Atlas connection indicator.
-  - One-tap "Sync All Local Trips Now" pushing Room database trips to MongoDB Atlas.
-  - Configurable backend server gateway endpoint.
-- **Responsive web sign-in**: Riders and guardians use the same sign-in form. Guardian registration requires a rider’s registered email and the rider’s approval before sharing.
-  - Local session storage with real-time reactive UI update.
-  - Live simulation & upload tied directly to the logged-in email.
+Physical device permissions, Keystore migration, background behavior, real-world crash accuracy, live Vercel/Atlas deployment and exhaustive interaction coverage remain unverified. No Lighthouse results were measured. Third-party 3D embeds can be blocked by browser storage policies. The reference viewer does not provide component hotspots or exploded assemblies. Terrain playback, scheduled check-ins, verified arrival, group completion reports, automatic trip start, comprehensive account export/deletion and distributed authentication throttling remain open. See [upgrade notes](docs/upgrade.md).
 
-### Authentication Endpoints
-- `POST /api/auth/register`: Create account (`{ email, password, name }`)
-- `POST /api/auth/login`: Authenticate (`{ email, password }`)
-- `GET /api/auth/me`: Get current authenticated user profile (`Authorization: Bearer <token>`)
-- `GET /api/trips?email=<user@example.com>`: Fetch trips associated with user
-- `POST /api/trips/sync`: Sync trip and GPS points associated with user
-
----
-
-## 🔒 Permissions & Security
-- `ACCESS_FINE_LOCATION` and `ACCESS_COARSE_LOCATION`: Required for sub-second GPS telemetry.
-- `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_LOCATION`: Required by Android 14 for uninterrupted background tracking.
-- `HIGH_SAMPLING_RATE_SENSORS`: For high-frequency IMU gyroscope/accelerometer lean angle measurement.
-- `POST_NOTIFICATIONS`: Android 13+ active trip tracking controls notification.
-- `WAKE_LOCK`: Retains CPU execution state while phone is locked in a motorcycle mount or pocket.
-- `INTERNET` and `ACCESS_NETWORK_STATE`: For vector map tiles and syncing with MongoDB Atlas.
-
----
-
-## 📄 License
-This project is licensed under the MIT License.
-
+Hero photograph from [Unsplash](https://images.unsplash.com/photo-1568772585407-9361f9bf3a87). The guest viewer embeds [Bajaj Pulsar 150 by Bhavik Suthar](https://sketchfab.com/3d-models/99551e910fac4566bb2555700d6d8404). Third-party media retains its respective terms.
