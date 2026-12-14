@@ -2076,6 +2076,7 @@ function startNewTripSession() {
     DeviceOrientationEvent.requestPermission().catch(() => {});
   }
 
+  resetDynoRecords();
   isTripRecording = true;
   isTripPaused = false;
   tripStartTime = new Date();
@@ -2408,7 +2409,7 @@ function finishTripSession() {
   const pill = document.getElementById('tripLiveStatusPill');
   const navPulse = document.getElementById('navLiveTripPulse');
 
-  if (title) title.textContent = 'Trip Completed Safely';
+  if (title) title.textContent = 'Recording ended';
   if (pill) {
     pill.textContent = 'SAVING RIDE…';
     pill.className = 'px-3 py-1 text-xs font-bold rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/40';
@@ -2445,7 +2446,8 @@ function finishTripSession() {
     points: activeTripPoints
   };
 
-  pendingTripSync = { trip: tripRecord, points: tripRecord.points };
+  const { points, ...trip } = tripRecord;
+  pendingTripSync = { trip, points };
   syncFinishedTrip();
 }
 
@@ -2654,6 +2656,8 @@ function onAnalysisTripSelect(tripId) {
 }
 
 function renderAnalysisEmptyState() {
+  completedSamples = [];
+  resetDynoRecords();
   mountReplay([]);
   const titleEl = document.getElementById('analysisTripTitle');
   if (titleEl) titleEl.textContent = 'Awaiting Telemetry Data';
@@ -2694,6 +2698,8 @@ function loadTripForAnalysis(tripId) {
 }
 
 function applyTripToAnalysis(trip) {
+  completedSamples = [];
+  resetDynoRecords();
   mountReplay([]);
   activeAnalysisTrip = trip;
   activeAnalysisPoints = [];
@@ -2741,12 +2747,14 @@ function applyTripToAnalysis(trip) {
 }
 
 function processRealAnalysisPoints(rawPoints) {
+  completedSamples = rawPoints;
+  document.getElementById('courseName').textContent = activeAnalysisTrip?.title || 'Recorded ride';
   mountReplay(rawPoints);
   activeAnalysisPoints = rawPoints.map((p, i) => {
     return {
       index: i,
-      lat: p.latitude || p.lat,
-      lng: p.longitude || p.lng,
+      lat: p.latitude ?? p.lat,
+      lng: p.longitude ?? p.lng,
       speed: (p.speedKmh !== undefined) ? p.speedKmh : ((p.speedMps || 0) * 3.6),
       lean: p.leanAngleDeg || p.lean || 0,
       altitude: p.altitudeMeters || p.altitude || 0,
@@ -3459,6 +3467,8 @@ function handlePlatformLogout() {
   resetGroup();
   document.getElementById('impactOptIn').checked = false;
   document.getElementById('guardianAccess').replaceChildren();
+  completedSamples = [];
+  resetDynoRecords();
   mountReplay([]);
   isTripRecording = false;
   isTripPaused = false;
@@ -4212,127 +4222,22 @@ function clearParentNotifications() { dismissParentNotification('all'); }
 // ========================================================
 // ADVANCED MOTORSPORT DYNO & FRICTION CIRCLE ENGINE
 // ========================================================
-let dynoTestRunning = false;
-let dynoTimerInterval = null;
-let dynoStartTime = null;
-
+let completedSamples = [];
 function startSprintDynoTest() {
-  if (dynoTestRunning) return;
-  dynoTestRunning = true;
-
-  const btnText = document.getElementById('btnStartDynoText');
-  const statusBadge = document.getElementById('dynoStatusBadge');
-  const treeStage = document.getElementById('treeStageLight');
-  const treeY1 = document.getElementById('treeYellow1');
-  const treeY2 = document.getElementById('treeYellow2');
-  const treeGreen = document.getElementById('treeGreenGo');
-  const speedText = document.getElementById('dynoCurrentSpeed');
-  const elapsedText = document.getElementById('dynoElapsedMs');
-  const progressBar = document.getElementById('dynoSpeedProgressBar');
-
-  if (btnText) btnText.textContent = 'Staging Tree...';
-  if (statusBadge) {
-    statusBadge.textContent = 'STAGING';
-    statusBadge.className = 'px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40';
-  }
-
-  // Reset lights
-  [treeStage, treeY1, treeY2, treeGreen].forEach(l => {
-    if (l) l.className = 'w-3.5 h-3.5 rounded-full bg-slate-800 border border-white/10';
-  });
-
-  // Stage light
-  if (treeStage) treeStage.className = 'w-3.5 h-3.5 rounded-full bg-amber-400 shadow-[0_0_12px_#F59E0B] border border-amber-300';
-
-  setTimeout(() => {
-    if (treeY1) treeY1.className = 'w-3.5 h-3.5 rounded-full bg-amber-400 shadow-[0_0_12px_#F59E0B] border border-amber-300';
-  }, 400);
-
-  setTimeout(() => {
-    if (treeY2) treeY2.className = 'w-3.5 h-3.5 rounded-full bg-amber-400 shadow-[0_0_12px_#F59E0B] border border-amber-300';
-  }, 800);
-
-  setTimeout(() => {
-    // GREEN GO!
-    if (treeGreen) treeGreen.className = 'w-3.5 h-3.5 rounded-full bg-emerald-400 shadow-[0_0_16px_#10B981] border border-emerald-300 animate-pulse';
-    if (btnText) btnText.textContent = 'SPRINT ACTIVE';
-    if (statusBadge) {
-      statusBadge.textContent = 'RUNNING';
-      statusBadge.className = 'px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
-    }
-
-    dynoStartTime = performance.now();
-    let recorded60 = false;
-    let recorded100 = false;
-
-    dynoTimerInterval = setInterval(() => {
-      const now = performance.now();
-      const elapsedSec = (now - dynoStartTime) / 1000;
-      if (elapsedText) elapsedText.textContent = `${elapsedSec.toFixed(2)} s`;
-
-      // Non-linear realistic motorcycle acceleration curve
-      const speed = Math.min(124, Math.pow(elapsedSec / 6.2, 0.72) * 100);
-      if (speedText) speedText.textContent = `${speed.toFixed(1)} km/h`;
-      if (progressBar) progressBar.style.width = `${Math.min(100, (speed / 120) * 100)}%`;
-
-      // Update IMU friction circle dot dynamically during acceleration
-      updateFrictionCircleDot(0.12, Math.min(1.0, 0.35 + (speed / 120) * 0.55));
-
-      if (speed >= 60 && !recorded60) {
-        recorded60 = true;
-        const val60 = document.getElementById('dyno0to60Val');
-        if (val60) val60.textContent = `${elapsedSec.toFixed(2)} s`;
-      }
-
-      if (speed >= 100 && !recorded100) {
-        recorded100 = true;
-        const val100 = document.getElementById('dyno0to100Val');
-        if (val100) val100.textContent = `${elapsedSec.toFixed(2)} s`;
-        const trapVal = document.getElementById('dynoTrapSpeedVal');
-        if (trapVal) trapVal.textContent = (speed * 1.08).toFixed(1);
-
-        clearInterval(dynoTimerInterval);
-        dynoTestRunning = false;
-        if (btnText) btnText.textContent = 'Launch Sprint Dyno';
-        if (statusBadge) {
-          statusBadge.textContent = `PASS: ${elapsedSec.toFixed(2)}s`;
-          statusBadge.className = 'px-2 py-0.5 rounded text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40';
-        }
-        showToast(`Sprint Dyno Complete! 0-100 in ${elapsedSec.toFixed(2)}s`, 'success');
-      }
-    }, 40);
-  }, 1200);
+  if (isTripRecording) return showToast('Finish recording before reviewing splits.', 'info');
+  if (!completedSamples.length) return showToast('Choose a completed ride in Analysis first.', 'info');
+  if (!confirm('Confirm the selected ride was on a closed course. Never test acceleration on public roads.')) return;
+  const { sixty, hundred, trap } = courseSplits(completedSamples);
+  document.getElementById('dynoStatusBadge').textContent = 'GPS ESTIMATE';
+  document.getElementById('dyno0to60Val').textContent = sixty ? sixty.toFixed(1) + ' s' : '—';
+  document.getElementById('dyno0to100Val').textContent = hundred ? hundred.toFixed(1) + ' s' : '—';
+  document.getElementById('dynoTrapSpeedVal').textContent = Number.isFinite(trap) ? trap.toFixed(1) : '—';
 }
-
 function resetDynoRecords() {
-  if (dynoTimerInterval) clearInterval(dynoTimerInterval);
-  dynoTestRunning = false;
-  const val60 = document.getElementById('dyno0to60Val');
-  const val100 = document.getElementById('dyno0to100Val');
-  const trapVal = document.getElementById('dynoTrapSpeedVal');
-  const speedText = document.getElementById('dynoCurrentSpeed');
-  const elapsedText = document.getElementById('dynoElapsedMs');
-  const progressBar = document.getElementById('dynoSpeedProgressBar');
-  const statusBadge = document.getElementById('dynoStatusBadge');
-  const btnText = document.getElementById('btnStartDynoText');
-  const apexL = document.getElementById('apexMaxLeft');
-  const apexR = document.getElementById('apexMaxRight');
-
-  if (val60) val60.textContent = '--';
-  if (val100) val100.textContent = '--';
-  if (trapVal) trapVal.textContent = '--';
-  if (speedText) speedText.textContent = '0.0 km/h';
-  if (elapsedText) elapsedText.textContent = '0.00 s';
-  if (progressBar) progressBar.style.width = '0%';
-  if (statusBadge) {
-    statusBadge.textContent = 'READY';
-    statusBadge.className = 'px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300 border border-white/10';
-  }
-  if (btnText) btnText.textContent = 'Launch Sprint Dyno';
-  if (apexL) apexL.textContent = '0.0\u00B0';
-  if (apexR) apexR.textContent = '0.0\u00B0';
-  updateFrictionCircleDot(0, 0);
-  showToast('Dyno and Apex records reset to zero', 'info');
+  for (const id of ['dyno0to60Val','dyno0to100Val','dynoTrapSpeedVal','apexMaxLeft','apexMaxRight'])
+    document.getElementById(id).textContent = '—';
+  document.getElementById('dynoStatusBadge').textContent = 'POST-RIDE';
+  updateFrictionCircleDot(0,0);
 }
 
 function updateFrictionCircleDot(lateralG, longitudinalG) {

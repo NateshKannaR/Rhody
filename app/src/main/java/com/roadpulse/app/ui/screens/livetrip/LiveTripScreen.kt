@@ -67,7 +67,6 @@ import androidx.compose.ui.unit.sp
 import com.roadpulse.app.data.sync.CloudSyncManager
 import com.roadpulse.app.RoadPulseApp
 import com.roadpulse.app.data.database.TripEntity
-import com.roadpulse.app.domain.calculator.SprintTimerCalculator
 import com.roadpulse.app.domain.calculator.TripCalculator
 import com.roadpulse.app.domain.model.TripStatus
 import com.roadpulse.app.service.TripRecordingController
@@ -75,7 +74,6 @@ import com.roadpulse.app.ui.components.FrictionCircleCard
 import com.roadpulse.app.ui.components.GpsHardwareSensorsCard
 import com.roadpulse.app.ui.components.GpsStatusBadge
 import com.roadpulse.app.ui.components.RouteMapView
-import com.roadpulse.app.ui.components.SprintDynoCard
 import com.roadpulse.app.ui.screens.dashboard.DashboardCrashTestDialog
 import kotlinx.coroutines.launch
 import com.roadpulse.app.ui.screens.dashboard.DashboardHudMirrorDialog
@@ -124,12 +122,6 @@ fun LiveTripScreen(
     // Dialogs state
     var showHudMirrorDialog by remember { mutableStateOf(false) }
     var showCrashTestDialog by remember { mutableStateOf(false) }
-
-    // Sprint dyno splits computed from live track points
-    val sprintResults = remember(livePoints.size) {
-        if (livePoints.size >= 3) SprintTimerCalculator.calculateBestSprints(livePoints)
-        else null
-    }
 
     // Pulse animation for recording badge
     val infiniteTransition = rememberInfiniteTransition(label = "pulse")
@@ -637,7 +629,7 @@ fun LiveTripScreen(
                         letterSpacing = 0.8.sp
                     )
                     Text(
-                        text = "High-rate IMU lean dynamics & 0-100 sprint dyno",
+                        text = "Lean estimates • Closed-course splits in ride history",
                         color = TextSecondary,
                         fontSize = 10.sp
                     )
@@ -657,13 +649,6 @@ fun LiveTripScreen(
                     )
                 }
             }
-
-            // 1. 0-100 km/h Sprint Dyno Card
-            SprintDynoCard(
-                currentGpsSpeedKmh = metrics.currentSpeedKmh,
-                best0to60Sec = sprintResults?.time0to60Seconds,
-                best0to100Sec = sprintResults?.time0to100Seconds
-            )
 
             // 2. Lean Angle & Friction Circle Card
             FrictionCircleCard(

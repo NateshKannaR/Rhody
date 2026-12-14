@@ -150,3 +150,10 @@ test('storage encryption binds records to their account and accepts legacy reads
   assert.throws(()=>vault.open(envelope,'other'));
   assert.deepEqual(vault.open(original,'owner'),original);
 });
+
+test('closed course review requires a stop and rejects gaps',()=>{
+  const points = [0,22,45,62,80,101].map((speedKmh,i)=>({speedKmh,timestamp:1000*i}));
+  assert.equal(series.courseSplits(points).hundred,5);
+  assert.equal(series.courseSplits(points.slice(1)).sixty,undefined);
+  assert.equal(series.courseSplits([points[0],points[5]]).hundred,undefined);
+});

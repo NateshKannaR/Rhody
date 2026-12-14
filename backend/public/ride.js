@@ -111,3 +111,33 @@ function mountReplay(points, demo = false) {
   };
   show(0);
 }
+
+// First observed crossings after a stop. Do not interpolate gaps or create synthetic samples.
+function courseSplits(points) {
+  let start, previous, distance, sixty, hundred, trap;
+  for (const p of points) {
+    const time = typeof p.timestamp === 'string' ? Date.parse(p.timestamp) : p.timestamp;
+    const speed = p.speedKmh ?? p.speedMps * 3.6;
+    if (!Number.isFinite(time) || !Number.isFinite(speed) || time <= previous ||
+        speed < 0 || (Number.isFinite(p.accuracyMeters) && p.accuracyMeters > 25)) {
+      start = undefined;
+      continue;
+    }
+    if (time-previous > 2500) start = undefined;
+    previous = time;
+    if (speed <= 1) {
+      if (sixty) break;
+      start = time;
+      distance = p.cumulativeDistanceMeters;
+    }
+    if (start == null) continue;
+    if (speed >= 60) sixty ??= (time-start)/1000;
+    if (speed >= 100) hundred ??= (time-start)/1000;
+    if (p.cumulativeDistanceMeters-distance >= 400) {
+      trap = speed;
+      break;
+    }
+  }
+  return { sixty, hundred, trap };
+}
+if (typeof module !== 'undefined') module.exports.courseSplits = courseSplits;

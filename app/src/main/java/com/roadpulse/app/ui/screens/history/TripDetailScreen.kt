@@ -128,9 +128,7 @@ fun TripDetailScreen(
             )
         }
     }
-    val sprints = remember(points) {
-        SprintTimerCalculator.calculateBestSprints(points)
-    }
+    var closedCourse by remember(tripId) { mutableStateOf(false) }
 
     val scrollState = rememberScrollState()
 
@@ -341,40 +339,48 @@ fun TripDetailScreen(
 
         Spacer(modifier = Modifier.height(18.dp))
 
-        // Sprint Acceleration Section
-        Text(
-            text = "SPRINT ACCELERATION",
-            color = TextSecondary,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = 1.sp
-        )
-
-        Spacer(modifier = Modifier.height(10.dp))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            StatCard(
-                label = "0 - 60 KM/H",
-                value = sprints.time0to60Seconds?.let { String.format(Locale.US, "%.1f", it) } ?: "--",
-                unit = "SEC",
-                icon = Icons.Default.Flag,
-                accentColor = NeonCyan,
-                modifier = Modifier.weight(1f)
+        if (!closedCourse) {
+            androidx.compose.material3.TextButton(onClick = { closedCourse = true }) {
+                Text("I confirm this was a closed-course ride • Show sprint splits")
+            }
+        } else {
+            val sprints = remember(points) { SprintTimerCalculator.calculateBestSprints(points) }
+            // Sprint Acceleration Section
+            Text(
+                text = "SPRINT ACCELERATION",
+                color = TextSecondary,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 1.sp
             )
-            StatCard(
-                label = "0 - 100 KM/H",
-                value = sprints.time0to100Seconds?.let { String.format(Locale.US, "%.1f", it) } ?: "--",
-                unit = "SEC",
-                icon = Icons.Default.Flag,
-                accentColor = RacingRed,
-                modifier = Modifier.weight(1f)
-            )
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                StatCard(
+                    label = "0 - 60 KM/H",
+                    value = sprints.time0to60Seconds?.let { String.format(Locale.US, "%.1f", it) } ?: "--",
+                    unit = "SEC",
+                    icon = Icons.Default.Flag,
+                    accentColor = NeonCyan,
+                    modifier = Modifier.weight(1f)
+                )
+                StatCard(
+                    label = "0 - 100 KM/H",
+                    value = sprints.time0to100Seconds?.let { String.format(Locale.US, "%.1f", it) } ?: "--",
+                    unit = "SEC",
+                    icon = Icons.Default.Flag,
+                    accentColor = RacingRed,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
         }
-
-        Spacer(modifier = Modifier.height(24.dp))
 
         // Export Actions Section
         Text(
