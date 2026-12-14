@@ -740,7 +740,7 @@ app.post('/api/parent/connect-rider', requireSession, requireGuardian, async (re
 
 app.get('/api/rider/guardian-requests', requireSession, requireRider, async (req, res) => {
   const requests = await req.db.collection('guardian_connections')
-    .find({ riderEmail: req.user.email, status: 'pending_approval' }).toArray();
+    .find({ riderEmail: req.user.email, status: { $in: ['pending_approval','approved'] } }).toArray();
   res.json({ success: true, requests: requests.map(request => ({ ...request, id: request._id.toString() })) });
 });
 
@@ -776,19 +776,29 @@ app.get('/api/parent/rider-status', requireSession, requireGuardian, async (req,
   }
   const rider = await req.db.collection('users').findOne({ email: riderEmail, role: { $ne: 'parent' } });
   if (!rider) return res.json({ authorized: false, status: 'unpaired' });
+  await connections.updateOne({ _id: connection._id, status: 'approved' },
+    { $set: { lastAccess: new Date() }, $inc: { reads: 1 } });
   const [bike, beacon, trips, notifications] = await Promise.all([
     getBikeManagement(req.db, riderEmail),
     req.db.collection('live_beacons').findOne({
       userEmail: riderEmail, updatedAt: { $gte: new Date(Date.now() - 30000) }
     }, { sort: { updatedAt: -1 }, projection: { _id: 0, userEmail: 0 } }),
-    req.db.collection('trips').find({ userEmail: riderEmail }).sort({ startTime: -1 }).limit(5).toArray(),
+    req.db.collection('trips').find({ userEmail: riderEmail }, { projection: {
+      title: 1, startTime: 1, endTime: 1, totalDistanceMeters: 1, distanceKm: 1, distance: 1,
+      durationMs: 1, duration: 1, avgSpeed: 1, maxSpeed: 1
+    } }).sort({ startTime: -1 }).limit(5).toArray(),
     guardianNotifications(req.db, riderEmail, req.user.email)
   ]);
+  // Guardian access covers ride summaries and renewal dates, never document files or numbers.
   const { name, email, avatar, bikeModel, bikePlate } = publicUser(rider);
+  const documents = {
+    insuranceExpiry: bike.documents.insurance?.expiry || bike.documents.insuranceExpiry,
+    pucExpiry: bike.documents.puc?.expiry || bike.documents.pucExpiry
+  };
   res.json({
     success: true, authorized: true, status: 'approved',
-    rider: { name, email, avatar, bikeModel, bikePlate }, bike, beacon, trips,
-    documents: bike.documents, notifications
+    rider: { name, email, avatar, bikeModel, bikePlate }, bike: { specs: { makeModel: bike.specs.makeModel }, documents }, beacon, trips,
+    documents, notifications
   });
 });
 
@@ -846,6 +856,13 @@ if (require.main === module && !process.env.VERCEL) {
   app.listen(PORT, "0.0.0.0", () => {
     console.log(`[Rhody Web Server] Running on http://localhost:${PORT}`);
   });
+}
+if (process.env.NODE_ENV === "test" && /^rhody_test_[a-f0-9]{32}$/.test(DB_NAME)) {
+  app.locals.finishTest = async () => {
+    const database = await getDb();
+    await database.dropDatabase();
+    await database.client.close();
+  };
 }
 module.exports = app;
 

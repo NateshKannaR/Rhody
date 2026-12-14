@@ -42,6 +42,7 @@ var activeTripMarker = null;
 var activeTripDistanceKm = 0.0;
 var liveSpeedKmh = 0.0;
 var liveLeanDeg = 0.0;
+let lastTilt = null;
 var peakTripSpeed = 0.0;
 var peakTripLean = 0.0;
 var lastKnownGpsFix = null;
@@ -1372,7 +1373,7 @@ function renderBikeManagement() {
   if (rcPlate) rcPlate.textContent = rcNum || 'Not Uploaded';
   if (rcBadge) {
     if (rcNum) {
-      rcBadge.textContent = rcObj.expiry ? `Verified • Valid till ${rcObj.expiry}` : 'Verified Smart Card';
+      rcBadge.textContent = rcObj.expiry ? `Reported expiry ${rcObj.expiry}` : 'Rider entered';
       rcBadge.className = 'text-[10px] text-emerald-400 font-bold block';
     } else {
       rcBadge.textContent = 'Tap to upload RC';
@@ -1480,22 +1481,22 @@ function renderBikeManagement() {
 function updateComponentHealthBar(compKey, compObj, curOdo, isConfigured = true) {
   if (!compObj) return;
   const lastOdo = compObj.lastServiceOdo || 0;
-  const interval = compObj.intervalKm || 4000;
+  const interval = Number(compObj.intervalKm);
 
   const textEl = document.getElementById(`status${compKey}Text`);
   const barEl = document.getElementById(`status${compKey}Bar`);
   const kmEl = document.getElementById(`status${compKey}Km`);
 
-  if (!isConfigured && curOdo === 0) {
+  if (!isConfigured || !lastOdo || !interval || curOdo < lastOdo) {
     if (textEl) {
       textEl.textContent = 'PENDING SETTINGS';
       textEl.className = 'text-[10px] font-bold text-slate-400';
     }
     if (barEl) {
-      barEl.style.width = '100%';
+      barEl.style.width = '0%';
       barEl.className = 'h-1.5 rounded-full bg-slate-700';
     }
-    if (kmEl) kmEl.textContent = 'Awaiting initial odo';
+    if (kmEl) kmEl.textContent = 'Log service and confirm interval';
     return;
   }
 
@@ -1524,7 +1525,7 @@ function updateComponentHealthBar(compKey, compObj, curOdo, isConfigured = true)
   }
 
   if (textEl) {
-    textEl.textContent = `${statusLabel} (${pct}%)`;
+    textEl.textContent = remaining ? 'Interval estimate • check manual' : 'Check service schedule';
     textEl.className = `text-[10px] font-bold ${badgeColor}`;
   }
 
@@ -1667,7 +1668,12 @@ function renderParentingView() {
   if (speedLimitDisplay) speedLimitDisplay.textContent = `${guardianParentConfig.speedLimitKmh} km/h`;
   if (guardianNameDisplay) guardianNameDisplay.textContent = guardianParentConfig.guardianName;
   if (guardianPhoneDisplay) guardianPhoneDisplay.textContent = guardianParentConfig.guardianPhone;
-  if (callBtn) callBtn.onclick = function() { window.location.href = `tel:${guardianParentConfig.guardianPhone}`; };
+  if (callBtn) {
+    const phone = guardianParentConfig.guardianPhone || riderProfile.emergencyContactPhone;
+    callBtn.hidden = !phone;
+    if (phone) callBtn.href = 'tel:' + phone;
+    else callBtn.removeAttribute('href');
+  }
 
   if (liveSpeed) {
     liveSpeed.textContent = (liveSpeedKmh || 0).toFixed(1);
@@ -1974,12 +1980,14 @@ function setupDeviceSensorFusion() {
 
       // When phone is mounted in landscape or portrait on handlebars:
       // gamma (-90 to +90) or beta (-180 to 180) reflects motorcycle roll
-      let rawTilt = event.gamma || 0;
+      let rawTilt = event.gamma;
       if (Math.abs(window.orientation || 0) === 90) {
-        rawTilt = event.beta || 0;
+        rawTilt = event.beta;
       }
 
-      liveLeanDeg = Math.max(-60, Math.min(60, rawTilt));
+      if (!Number.isFinite(rawTilt)) return;
+      lastTilt = { time: Date.now(), degrees: rawTilt };
+      liveLeanDeg = Math.max(-90, Math.min(90, rawTilt));
       if (Math.abs(liveLeanDeg) > peakTripLean) {
         peakTripLean = Math.abs(liveLeanDeg);
       }
@@ -2009,7 +2017,9 @@ function setupDeviceSensorFusion() {
           Math.pow((acc.y || 0) / 9.80665, 2) +
           Math.pow((acc.z || 0) / 9.80665, 2)
         );
-        if (totalG > 3.8 && Math.abs(liveLeanDeg) > 65 && !isCrashDetectionActive) {
+        if (isTripRecording && !isTripPaused && document.getElementById('impactOptIn')?.checked &&
+            lastTilt && Date.now() - lastTilt.time < 1000 && totalG > 3.8 &&
+            Math.abs(lastTilt.degrees) > 65 && !isCrashDetectionActive) {
           triggerCrashDetection(totalG, Math.abs(liveLeanDeg));
         }
       }
@@ -2068,6 +2078,7 @@ function startNewTripSession() {
   tripStartTime = new Date();
   tripElapsedSeconds = 0;
   lastKnownGpsFix = null;
+  lastTilt = null;
   activeTripPoints = [];
   activeTripDistanceKm = 0.0;
   peakTripSpeed = 0.0;
@@ -2199,7 +2210,7 @@ function handleRealGpsFix(position) {
     altitudeMeters: alt,
     speedMps: speedKmh / 3.6,
     speedKmh: speedKmh,
-    leanAngleDeg: liveLeanDeg,
+    leanAngleDeg: lastTilt && Date.now() - lastTilt.time < 1000 ? liveLeanDeg : null,
     cumulativeDistanceMeters: Math.round(activeTripDistanceKm * 1000),
     timestamp: timestamp
   });
@@ -3450,6 +3461,7 @@ function handlePlatformLogout() {
   activeAnalysisTrip = null;
   activeAnalysisPoints = [];
   lastKnownGpsFix = null;
+  lastTilt = null;
   activeTripPoints = [];
   pendingTripSync = null;
   document.getElementById('btnRetryTripSync').classList.add('hidden');
@@ -3748,6 +3760,21 @@ function checkRiderGuardianRequests() {
       if (currentAuthUser?.email !== account) return;
       const banner = document.getElementById('riderGuardianRequestBanner');
       if (!banner) return;
+      const access = document.getElementById('guardianAccess');
+      access.replaceChildren();
+      for (const link of data.requests.filter(link => link.status === 'approved')) {
+        const revoke = document.createElement('button');
+        revoke.className = 'block text-rose-300 py-2';
+        revoke.textContent = 'Revoke ' + link.parentEmail + (link.lastAccess ? ' · last access ' + new Date(link.lastAccess).toLocaleString() : '');
+        revoke.onclick = async () => {
+          try {
+            await apiRequest('/api/rider/respond-guardian-request', { method: 'POST',
+              body: JSON.stringify({ requestId: link.id, action: 'revoked' }) });
+            checkRiderGuardianRequests();
+          } catch (error) { showToast(error.message, 'error'); }
+        };
+        access.append(revoke);
+      }
       if (data && data.requests && data.requests.length > 0) {
         const pending = data.requests.find(req => req.status === 'pending_approval');
         if (pending) {
@@ -3941,8 +3968,8 @@ function updateParentDashboardUI(data) {
   if (pairedRiderName) pairedRiderName.textContent = rider.name || 'Pilot';
   if (pairedBikeName) pairedBikeName.textContent = (bike && bike.specs && bike.specs.makeModel) || rider.bikeModel || 'Unregistered Machine';
   if (pairedPlate) pairedPlate.textContent = (bike && bike.documents && bike.documents.rcNumber) || rider.bikePlate || 'Unregistered Plate';
-  if (pairedCodeDisplay) pairedCodeDisplay.textContent = `RHODY-8821 (${rider.email || 'pilot@rhody.io'})`;
-  if (callRiderBtn) callRiderBtn.href = `tel:${rider.emergencyContactPhone || '+919876543210'}`;
+  if (pairedCodeDisplay) pairedCodeDisplay.textContent = rider.email || '—';
+  if (callRiderBtn) callRiderBtn.hidden = true;
 
   // 2. Telemetry Readouts
   const motionStatus = document.getElementById('parentTelemetryMotionStatus');
@@ -3964,7 +3991,7 @@ function updateParentDashboardUI(data) {
     if (isMoving && curSpeed > 0) {
       motionStatus.innerHTML = '<span class="inline-flex items-center space-x-1.5 text-emerald-400 font-bold"><span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span><span>RIDING ON ROAD</span></span>';
     } else {
-      motionStatus.innerHTML = '<span class="inline-flex items-center space-x-1.5 text-cyan-300 font-bold"><span class="w-2 h-2 rounded-full bg-cyan-400"></span><span>PARKED / IDLE</span></span>';
+      motionStatus.innerHTML = '<span class="inline-flex items-center space-x-1.5 text-cyan-300 font-bold"><span class="w-2 h-2 rounded-full bg-cyan-400"></span><span>NO MOVEMENT REPORTED</span></span>';
     }
   }
 
@@ -4006,12 +4033,12 @@ function updateParentDashboardUI(data) {
 
   if (parentDocRc) {
     const rcNum = (docs.rc && docs.rc.number) || docs.rcNumber;
-    parentDocRc.textContent = rcNum ? `Active (${rcNum})` : 'Not Uploaded';
+    parentDocRc.textContent = 'Private';
     parentDocRc.className = `text-xs font-bold ${rcNum ? 'text-emerald-400' : 'text-slate-400'} block mt-1 truncate`;
   }
   if (parentDocDl) {
     const dlNum = (docs.dl && docs.dl.number) || docs.dlNumber;
-    parentDocDl.textContent = dlNum ? `Valid (${dlNum})` : 'Not Uploaded';
+    parentDocDl.textContent = 'Private';
     parentDocDl.className = `text-xs font-bold ${dlNum ? 'text-emerald-400' : 'text-slate-400'} block mt-1 truncate`;
   }
   if (parentDocIns) {
@@ -4110,8 +4137,8 @@ function renderParentNotifications(notifs) {
         <div class="w-10 h-10 mx-auto mb-2 rounded-xl bg-purple-500/15 border border-purple-400/30 flex items-center justify-center text-purple-300">
           <svg class="w-5 h-5 text-purple-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
         </div>
-        <span class="font-bold text-white block">All Systems Nominal</span>
-        <span>No safety alerts or warnings detected.</span>
+        <span class="font-bold text-white block">No current alerts</span>
+        <span>No alert does not establish rider safety.</span>
       </div>
     `;
     return;
@@ -4143,13 +4170,13 @@ function renderParentNotifications(notifs) {
         <div class="flex items-center justify-between">
           <div class="flex items-center space-x-2">
             ${iconSvg}
-            <span class="text-xs font-bold text-white">${n.title || 'Guardian Alert'}</span>
+            <span class="text-xs font-bold text-white">${escapeHtml(n.title || 'Guardian Alert')}</span>
           </div>
           <span class="text-[10px] ${badgeColor} font-bold px-2 py-0.5 rounded-full">${timeStr}</span>
         </div>
-        <p class="text-xs text-slate-300 leading-relaxed">${n.message || ''}</p>
+        <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(n.message || '')}</p>
         <div class="flex items-center justify-between pt-1 border-t border-white/[0.04]">
-          <span class="text-[10px] text-slate-400 font-mono">${n.riderEmail || 'pilot@rhody.io'}</span>
+          <span class="text-[10px] text-slate-400 font-mono">${escapeHtml(n.riderEmail || 'pilot@rhody.io')}</span>
           <button onclick="dismissParentNotification('${n.id}')" class="text-[10px] text-slate-400 hover:text-rose-400 transition flex items-center space-x-1">
             <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
             <span>Dismiss</span>
@@ -4690,7 +4717,7 @@ function triggerCrashDetection(impactG, rollDeg, simulation = false) {
     }
   }, 1000);
 
-  showToast('HIGH-G IMPACT DETECTED: 30s Countdown Armed', 'error');
+  showToast(simulation ? 'Practice countdown only' : 'Possible impact. Countdown started.', 'info');
 }
 
 function cancelCrashEmergency() {
@@ -4705,7 +4732,7 @@ function cancelCrashEmergency() {
   const modal = document.getElementById('crashEmergencyModal');
   if (modal) modal.classList.add('hidden');
 
-  showToast('Crash Alert Aborted \u2014 Rider Confirmed Safe', 'success');
+  showToast('Countdown cancelled. No alert sent.', 'success');
 }
 
 async function dispatchCrashEmergency(immediate = false) {

@@ -1,0 +1,107 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fix = require('../backend/public/fix');
+const { ledger, validFill } = require('../backend/public/fuel');
+const series = require('../backend/public/ride');
+const fill = { date: '2026-03-10', odo: 100, cost: 200, litres: 2, full: true };
+const gps = { latitude: 0, longitude: 0, accuracyMeters: 5, fixTimestamp: 1000 };
+
+test('GPS accepts zero coordinates but rejects old, future, incomplete and inaccurate samples', () => {
+  assert.deepEqual(fix(gps, 1000), gps);
+  for (const invalid of [{latitude:91},{longitude:null},{accuracyMeters:26},{fixTimestamp:1001}])
+    assert.equal(fix({...gps,...invalid},1000),null);
+  assert.equal(fix(gps,11001),null);
+});
+test('economy includes partial stops after the first full tank', () => {
+  assert.equal(validFill({...fill,litres:0}),false);
+  const result = ledger([fill,{...fill,odo:220},{...fill,odo:150,full:false}], [fill]);
+  assert.equal(result.economy,30);
+  assert.equal(result.spend.get('2026-03'),800);
+  assert.equal(ledger([fill],[]).economy,null);
+});
+test('acceleration uses seconds and SI units and skips duplicates and long gaps', () => {
+  const rows = series([{timestamp:0,speedMps:10},{timestamp:1000,speedKmh:18},{timestamp:1000},{timestamp:8000,speedMps:10}]);
+  assert.equal(rows.length,3);
+  assert.equal(rows[1].accel,-5);
+  assert.equal(rows[2].accel,null);
+});
+
+test('isolated MongoDB API workflows', { skip: !process.env.TEST_MONGO }, async t => {
+  process.env.MONGODB_URI = process.env.TEST_MONGO;
+  process.env.MONGODB_DB = 'rhody_test_' + crypto.randomUUID().replaceAll('-','');
+  const app = require('../backend/server');
+  const server = app.listen(0,'127.0.0.1');
+  await require('events').once(server,'listening');
+  t.after(async () => {
+    server.close();
+    await app.locals.finishTest();
+  });
+  async function call(path, token, body, expected=200, headers={}, method=body?'POST':'GET') {
+    const response = await fetch('http://127.0.0.1:'+server.address().port+'/api/'+path,{
+      method, headers:{'Content-Type':'application/json',Authorization:'Bearer '+token,...headers},
+      body: JSON.stringify(body)
+    });
+    const result = await response.json();
+    assert.equal(response.status,expected,path+' '+(result.error || response.status));
+    return result;
+  }
+  const metrics = 'telemetry/advanced-metrics';
+  await call(metrics,null,undefined,401);
+  const register = async (email,extra={}) => (await call('auth/register',null,{email,password:'test-pass-902',name:'Rider',...extra},201)).token;
+  const a = await register('r@example.org');
+  const b = await register('b@example.org');
+  const g = await register('g@example.org',{role:'parent',wardCodeOrEmail:'r@example.org'});
+  await call(metrics,g,undefined,403);
+  await call('auth/login',null,{email:'r@example.org',password:'incorrect'},401);
+  await t.test('owner-only incident history, no fabricated coordinates or simulated dispatch',async()=>{
+    const impact = {impactG:4,rollAngle:75};
+    await call('emergency/crash-event',a,{...impact,simulation:true},400);
+    const {event} = await call('emergency/crash-event',a,{...impact,...gps},201);
+    assert.equal(event.mapsUrl,null);
+    const recent = await call('emergency/crash-event',a,{...impact,...gps,fixTimestamp:Date.now()},201);
+    assert.equal(recent.event.latitude,0);
+    assert.equal((await call(metrics,a)).recentCrashes.length,2);
+    assert.equal((await call(metrics+'?riderEmail=r@example.org',b)).recentCrashes.length,0);
+  });
+  await t.test('guardian consent, access scope and revocation',async()=>{
+    const status = ()=>call('parent/rider-status',g);
+    assert.equal((await status()).authorized,false);
+    const requestId = (await call('rider/guardian-requests',a)).requests[0].id;
+    const respond = 'rider/respond-guardian-request';
+    await call(respond,b,{requestId,action:'approved'},404);
+    await call(respond,a,{requestId,action:'approved'});
+    const data = await status();
+    assert.equal(data.authorized,true);
+    assert.equal(data.bike.documents.dl,undefined);
+    assert.equal(data.notifications.length,2);
+    await call(respond,a,{requestId,action:'revoked'});
+    assert.equal((await status()).authorized,false);
+  });
+  await t.test('link requires a separate secret, expires on revoke and cannot cross owners', async()=>{
+    const path = 'trips/1/share';
+    const link = await call(path,a,{});
+    const headers = {'X-Ride-Link':link.token};
+    await call('trips/1/live',a,{...gps,fixTimestamp:Date.now(),currentSpeedKmh:10});
+    await call('trips/1/live',b,undefined,404);
+    await call('v1/shared-ride',null,undefined,404);
+    await call(path,b,undefined,200,{},'DELETE');
+    const shared = await call('v1/shared-ride',null,undefined,200,headers);
+    assert.equal(shared.currentSpeedKmh,10);
+    assert.equal(shared.userEmail,undefined);
+    await call(path,a,undefined,200,{},'DELETE');
+    await call('v1/shared-ride',null,undefined,404,headers);
+  });
+  await t.test('fuel validation and duplicate protection',async()=>{
+    await call('v1/fuel',a,{...fill,cost:-1},400);
+    await call('v1/fuel',a,fill,201);
+    await call('v1/fuel',a,fill,409);
+    assert.equal((await call('user/bike-management',b)).data.fuelLogs.length,0);
+  });
+  await t.test('repeat upload preserves one ride and one point batch',async()=>{
+    const payload = {trip:{title:'Test',startTime:1000},points:[{timestamp:1000,latitude:0,longitude:0}]};
+    const {tripId} = await call('trips/sync',a,payload);
+    assert.equal((await call('trips/sync',a,payload)).tripId,tripId);
+    assert.equal((await call('trips/'+tripId,a)).points.length,1);
+    await call('trips/'+tripId,b,undefined,404);
+  });
+});
