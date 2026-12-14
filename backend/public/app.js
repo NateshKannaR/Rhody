@@ -1148,23 +1148,23 @@ function renderDashboardBike() {
   if (isConfigured || bikeName) {
     if (unconfiguredNotice) unconfiguredNotice.classList.add('hidden');
     if (garageEcuBadge) {
-      garageEcuBadge.textContent = 'DEVICE TELEMETRY ACTIVE';
+      garageEcuBadge.textContent = 'RIDER PROFILE';
       garageEcuBadge.className = 'px-2 py-0.2 text-[9px] font-mono font-bold rounded bg-emerald-500/15 text-emerald-300 border border-emerald-400/30';
     }
     if (model) model.textContent = bikeName || 'Registered Motorcycle';
-    if (specs) specs.textContent = bikeEngine || 'Displacement Configured';
-    if (plate) plate.textContent = bikePlateNum || 'ACTIVE REGISTERED';
-    if (plateSub) plateSub.textContent = 'Active Telemetry Linked';
-    if (tires) tires.textContent = riderProfile.tireSetup || 'Track & Road Spec';
-    if (tiresF) tiresF.textContent = 'F: 32 PSI Spec';
-    if (tiresR) tiresR.textContent = 'R: 34 PSI Spec';
+    if (specs) specs.textContent = bikeEngine || 'Engine not entered';
+    if (plate) plate.textContent = bikePlateNum || 'Plate not entered';
+    if (plateSub) plateSub.textContent = 'Rider entered';
+    if (tires) tires.textContent = riderProfile.tireSetup || 'Tyres not entered';
+    if (tiresF) tiresF.textContent = 'Front pressure unavailable';
+    if (tiresR) tiresR.textContent = 'Rear pressure unavailable';
     if (odoVal) odoVal.textContent = `${currentOdo.toLocaleString()} km`;
 
     const cockpitBtn = document.getElementById('btnCockpitBikeAction');
     const cockpitBadge = document.getElementById('cockpitBikeBindingBadge');
     if (cockpitBtn) cockpitBtn.textContent = 'Switch Motorcycle';
     if (cockpitBadge) {
-      cockpitBadge.textContent = 'ACTIVE MACHINE TWIN';
+      cockpitBadge.textContent = 'REFERENCE MODEL';
       cockpitBadge.className = 'px-2 py-0.5 rounded text-[9px] font-mono font-bold tracking-wider uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 shrink-0';
     }
 
@@ -1199,7 +1199,7 @@ function renderDashboardBike() {
     const cockpitBadge = document.getElementById('cockpitBikeBindingBadge');
     if (cockpitBtn) cockpitBtn.textContent = 'Configure Machine';
     if (cockpitBadge) {
-      cockpitBadge.textContent = '3D TWIN • ACTIVE';
+      cockpitBadge.textContent = 'REFERENCE MODEL';
       cockpitBadge.className = 'px-2 py-0.5 rounded text-[9px] font-mono font-bold tracking-wider uppercase bg-cyan-500/20 text-cyan-300 border border-cyan-400/30 shrink-0';
     }
     const cockpitLabel = document.getElementById('cockpitCurrentBikeLabel');
@@ -1768,23 +1768,9 @@ function renderYoutubeDynamicHub() {
       : 'bg-white/[0.04] text-slate-400 hover:text-white border-white/10 hover:border-white/20';
 
     return `
-      <button onclick="executeYoutubeSearch('${topic.query.replace(/'/g, "\\'")}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold border transition flex items-center space-x-1.5 ${activeClass}">
+      <button data-query="${escapeHtml(topic.query)}" onclick="executeYoutubeSearch(this.dataset.query)" class="px-3.5 py-1.5 rounded-xl text-xs font-bold border transition flex items-center space-x-1.5 ${activeClass}">
         <svg class="w-3.5 h-3.5 text-red-400" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"/></svg>
-        <span>${topic.label}</span>
-      </button>
-    `;
-  }).join('');
-
-  pillsContainer.innerHTML = dynamicTopics.map((topic, i) => {
-    const isFirst = i === 0;
-    const activeClass = isFirst
-      ? 'bg-red-600 text-white border-red-500 shadow-[0_0_12px_rgba(239,68,68,0.4)]'
-      : 'bg-white/[0.04] text-slate-400 hover:text-white border-white/10 hover:border-white/20';
-
-    return `
-      <button onclick="executeYoutubeSearch('${topic.query.replace(/'/g, "\\'")}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold border transition flex items-center space-x-1.5 ${activeClass}">
-        <svg class="w-3.5 h-3.5 text-red-400" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"/></svg>
-        <span>${topic.label}</span>
+        <span>${escapeHtml(topic.label)}</span>
       </button>
     `;
   }).join('');
@@ -1798,12 +1784,12 @@ function renderYoutubeDynamicHub() {
             <span class="px-2 py-0.5 rounded-full bg-red-600/15 text-red-400 font-bold border border-red-500/20">LIVE YOUTUBE STREAM</span>
             <span class="font-mono text-cyan-400">4K ONBOARD</span>
           </div>
-          <h4 class="text-sm font-bold text-white mt-2 group-hover:text-red-400 transition leading-snug">${topic.label}</h4>
-          <p class="text-xs text-slate-400 mt-1 line-clamp-2">Real-time YouTube video stream for "${topic.query}".</p>
+          <h4 class="text-sm font-bold text-white mt-2 group-hover:text-red-400 transition leading-snug">${escapeHtml(topic.label)}</h4>
+          <p class="text-xs text-slate-400 mt-1 line-clamp-2">Real-time YouTube video stream for "${escapeHtml(topic.query)}".</p>
         </div>
 
         <div class="pt-3 flex items-center space-x-2 border-t border-white/[0.06] mt-3">
-          <button onclick="executeYoutubeSearch('${topic.query.replace(/'/g, "\\'")}')" class="flex-1 py-2 px-3 text-xs font-bold rounded-xl bg-red-600 hover:bg-red-500 text-white transition flex items-center justify-center space-x-1.5 shadow-[0_0_15px_rgba(239,68,68,0.3)]">
+          <button data-query="${escapeHtml(topic.query)}" onclick="executeYoutubeSearch(this.dataset.query)" class="flex-1 py-2 px-3 text-xs font-bold rounded-xl bg-red-600 hover:bg-red-500 text-white transition flex items-center justify-center space-x-1.5 shadow-[0_0_15px_rgba(239,68,68,0.3)]">
             <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M4 4l12 6-12 6z"/></svg>
             <span>Play Inside Rhody</span>
           </button>
@@ -1909,15 +1895,15 @@ async function openYoutubePlayerSearch(query) {
         // Render alternative streams grid
         if (resultsGrid && resultsContainer) {
           resultsContainer.classList.remove('hidden');
-          resultsGrid.innerHTML = data.videos.map((v, idx) => {
+          resultsGrid.innerHTML = data.videos.filter(v => /^[a-zA-Z0-9_-]{11}$/.test(v.id)).map((v, idx) => {
             return `
-              <div onclick="playSpecificYoutubeVideo('${v.id}', '${v.title.replace(/'/g, "\\'")}')" class="p-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-red-500/50 cursor-pointer transition flex flex-col justify-between group">
+              <div data-video="${escapeHtml(v.id)}" data-title="${escapeHtml(v.title)}" onclick="playSpecificYoutubeVideo(this.dataset.video,this.dataset.title)" class="p-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-red-500/50 cursor-pointer transition flex flex-col justify-between group">
                 <div class="relative w-full aspect-video rounded-lg overflow-hidden bg-black mb-1.5">
-                  <img src="${v.thumbnail}" alt="${v.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-200" onerror="this.src='https://i.ytimg.com/vi/${v.id}/hqdefault.jpg'" />
-                  <span class="absolute bottom-1 right-1 px-1 py-0.5 rounded bg-black/80 font-mono text-[9px] text-white">${v.duration || 'Video'}</span>
+                  <img src="${escapeHtml(v.thumbnail)}" alt="${escapeHtml(v.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-200" onerror="this.src='https://i.ytimg.com/vi/${v.id}/hqdefault.jpg'" />
+                  <span class="absolute bottom-1 right-1 px-1 py-0.5 rounded bg-black/80 font-mono text-[9px] text-white">${escapeHtml(v.duration || 'Video')}</span>
                 </div>
-                <h5 class="text-[11px] font-bold text-slate-200 line-clamp-2 leading-tight group-hover:text-red-400 transition">${v.title}</h5>
-                <span class="text-[9px] text-slate-500 truncate mt-1">${v.channel}</span>
+                <h5 class="text-[11px] font-bold text-slate-200 line-clamp-2 leading-tight group-hover:text-red-400 transition">${escapeHtml(v.title)}</h5>
+                <span class="text-[9px] text-slate-500 truncate mt-1">${escapeHtml(v.channel)}</span>
               </div>
             `;
           }).join('');
@@ -2321,7 +2307,7 @@ function startRealLiveBeaconBroadcast() {
   beaconPushInterval = setInterval(function() {
     if (!isTripRecording || !activeTripId) return;
 
-    const fix = qualifiedFix(lastKnownGpsFix);
+    const fix = isTripPaused ? null : qualifiedFix(lastKnownGpsFix);
     const payload = {
       ...fix,
       tripId: activeTripId,
@@ -2391,6 +2377,9 @@ function finishTripSession() {
   if (!isTripRecording) return;
   if (groupId) void groupAction("share", {ride:null});
 
+  apiRequest('/api/trips/'+activeTripId+'/live',{method:'POST',body:JSON.stringify({
+    status:'FINISHED', totalDistanceKm:activeTripDistanceKm, elapsedTimeMs:tripElapsedSeconds*1000
+  })}).catch(()=>showToast('Could not send ride completion.','error'));
   void revokeRideLink();
   isTripRecording = false;
   isTripPaused = false;
@@ -2441,7 +2430,7 @@ function finishTripSession() {
     maxSpeed: peakTripSpeed,
     avgSpeed: avgSpeed,
     maxLeanAngle: peakTripLean,
-    elevationGain: totalAscent,
+    elevationGain: activeTripPoints.some(p=>Number.isFinite(p.altitudeMeters)) ? totalAscent : null,
     status: 'COMPLETED',
     points: activeTripPoints
   };
@@ -2736,8 +2725,8 @@ function applyTripToAnalysis(trip) {
   }
   if (compTopSpeed) compTopSpeed.textContent = (trip.maxSpeed || 0).toFixed(1) + ' km/h';
   if (compAvgSpeed) compAvgSpeed.textContent = (trip.avgSpeed || 0).toFixed(1) + ' km/h';
-  if (compMaxLean) compMaxLean.textContent = `${(trip.maxLeanAngle || 0).toFixed(1)}° APEX`;
-  if (compElevation) compElevation.textContent = `+${trip.elevationGain || 0} m`;
+  if (compMaxLean) compMaxLean.textContent = trip.maxLeanAngle ? trip.maxLeanAngle.toFixed(1)+'° estimate' : '—';
+  if (compElevation) compElevation.textContent = Number.isFinite(trip.elevationGain) ? '+'+trip.elevationGain+' m' : '—';
 
   // Fetch or extract Real Track Points
   if (trip.points && Array.isArray(trip.points) && trip.points.length > 0) {
@@ -3192,13 +3181,7 @@ function fetchRoadWeather(lat, lng, label) {
       const cw = data.current_weather;
       const gripBadge = document.getElementById('roadGripBadge');
       if (gripBadge) {
-        if (cw.weathercode === 0) {
-          gripBadge.innerHTML = `<span class="inline-block w-2 h-2 rounded-full bg-emerald-400 mr-1.5 shadow-[0_0_8px_#10B981]"></span><strong>DRY ROAD (98% GRIP)</strong> &bull; ${cw.temperature}&deg;C &bull; ${label}`;
-        } else if (cw.weathercode > 50) {
-          gripBadge.innerHTML = `<span class="inline-block w-2 h-2 rounded-full bg-rose-500 mr-1.5 shadow-[0_0_8px_#F43F5E]"></span><strong>WET TARMAC (45% GRIP)</strong> &bull; Caution in corners &bull; ${label}`;
-        } else {
-          gripBadge.innerHTML = `<span class="inline-block w-2 h-2 rounded-full bg-amber-400 mr-1.5 shadow-[0_0_8px_#F59E0B]"></span><strong>OPTIMAL ROAD (${cw.temperature}&deg;C)</strong> &bull; ${label}`;
-        }
+        gripBadge.textContent = cw.temperature + ' °C • ' + label + ' • Road grip unknown';
       }
 
       // Connect genuine atmospheric wind data to Crosswind Radar
@@ -3988,7 +3971,7 @@ function updateParentDashboardUI(data) {
   const lastSeen = document.getElementById('parentTelemetryLastSeen');
   const radarStatus = document.getElementById('parentRadarStatusPill');
   if (lastSeen) lastSeen.textContent = beacon.updatedAt ? new Date(beacon.updatedAt).toLocaleTimeString() : 'Awaiting an update';
-  if (radarStatus) radarStatus.textContent = data.beacon ? 'Live ride' : 'Access approved';
+  if (radarStatus) radarStatus.textContent = !data.beacon ? 'No current update' : beacon.status === 'FINISHED' ? 'Recording ended' : 'Live ride';
   const trips = (data.trips || []).map(normalizeRide);
   const notifs = data.notifications || [];
 
@@ -4032,8 +4015,8 @@ function updateParentDashboardUI(data) {
   // 3. Live Radar Map Marker & Coordinates
   const lat = beacon.latitude;
   const lng = beacon.longitude;
-  if (!data.beacon) {
-    if (motionStatus) motionStatus.textContent = 'No current ride update';
+  if (!data.beacon || !beacon.fixTimestamp || Date.now()-beacon.fixTimestamp>30000) {
+    if (motionStatus) motionStatus.textContent = beacon.status === 'FINISHED' ? 'Recording ended' : 'No recent verified fix';
     if (speedVal) speedVal.textContent = '—';
     if (topSpeed) topSpeed.textContent = '—';
   }
@@ -4610,7 +4593,8 @@ function triggerCrashDetection(impactG, rollDeg, simulation = false) {
   isCrashDetectionActive = true;
 
   const fix = qualifiedFix(lastKnownGpsFix);
-  currentCrashPayload = { ...fix, impactG, rollAngle: rollDeg, simulation,
+  currentCrashPayload = { ...fix, impactG, rollAngle: rollDeg, simulation, triggeredAt: Date.now(),
+    firstSample: Math.max(0,activeTripPoints.length-15),
     speedKmh: fix && Number.isFinite(liveSpeedKmh) ? liveSpeedKmh : null };
 
   // Populate Modal DOM Elements
@@ -4680,7 +4664,10 @@ async function dispatchCrashEmergency(immediate = false) {
   if (!payload) return;
   if (payload.simulation) return showToast('Simulation complete. No alert sent.', 'info');
   const fix = qualifiedFix(lastKnownGpsFix);
-  const body = { impactG: payload.impactG, rollAngle: payload.rollAngle, speedKmh: payload.speedKmh, ...fix };
+  const samples = activeTripPoints.slice(payload.firstSample,payload.firstSample+60)
+    .map(({timestamp,speedKmh,leanAngleDeg,accuracyMeters})=>({timestamp,speedKmh,leanAngleDeg,accuracyMeters}));
+  const body = { impactG: payload.impactG, rollAngle: payload.rollAngle, speedKmh: payload.speedKmh,
+    triggeredAt:payload.triggeredAt, samples, ...fix };
 
   try {
     await apiRequest('/api/emergency/crash-event', { method: 'POST', body: JSON.stringify(body) });

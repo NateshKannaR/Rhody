@@ -10,7 +10,12 @@ async function record(req, res) {
   }
   const fix = qualifiedFix(req.body);
   const riderEmail = req.user.email;
+  const samples = Array.isArray(req.body.samples) ? req.body.samples.slice(0,60)
+    .filter(p=>Number.isFinite(p?.timestamp))
+    .map(p=>Object.fromEntries(['timestamp','speedKmh','leanAngleDeg','accuracyMeters']
+      .filter(k=>Number.isFinite(p[k])).map(k=>[k,p[k]]))) : [];
   const event = {
+    samples, triggeredAt: Number.isFinite(req.body.triggeredAt) ? req.body.triggeredAt : null,
     id: randomUUID(), riderEmail, riderName: req.user.name,
     impactG, rollAngle, speedKmh: speedKmh ?? null,
     timestamp: new Date().toISOString(),

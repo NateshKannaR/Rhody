@@ -526,15 +526,27 @@ app.post('/api/trips/:id/live', requireSession, requireRider, async (req, res) =
       timestamp: timestamp || Date.now()
     };
 
-    await req.db.collection('live_beacons').updateOne(
+    const write = await req.db.collection('live_beacons').updateOne(
       { _id: `${req.user._id}:${tripId}` },
       { $set: beaconData },
       { upsert: true }
     );
 
+    const finished = status === 'FINISHED';
+    if (finished) await req.db.collection('ride_links').deleteMany({ userEmail:req.user.email, tripId });
+    if (finished || write.upsertedCount) {
+      const type = finished ? 'trip_end' : 'trip_start';
+      const id = crypto.createHash('sha256').update(JSON.stringify([req.user.email,tripId,type])).digest('hex');
+      const notification = vault.wrap({
+        id, riderEmail:req.user.email, timestamp:beaconData.updatedAt.toISOString(), type,
+        title: finished ? 'Recording ended' : 'Ride updates started',
+        message: finished ? 'The recording ended. Arrival has not been verified.' : 'A new ride beacon was received.'
+      }, 'notification');
+      await req.db.collection('parent_notifications').updateOne({ _id:id },{ $setOnInsert: notification },{ upsert:true });
+    }
     res.json({ success: true, timestamp: beaconData.updatedAt });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: 'Could not complete the request.' });
   }
 });
 
@@ -812,6 +824,9 @@ app.get('/api/parent/rider-status', requireSession, requireGuardian, async (req,
     guardianNotifications(req.db, riderEmail, req.user.email)
   ]);
   // Guardian access covers ride summaries and renewal dates, never document files or numbers.
+  if (beacon && (!beacon.fixTimestamp || Date.now()-beacon.fixTimestamp>30000 || beacon.status==='FINISHED')) {
+    beacon.latitude = beacon.longitude = null;
+  }
   const { name, email, avatar, bikeModel, bikePlate } = publicUser(rider);
   const documents = {
     insuranceExpiry: bike.documents.insurance?.expiry || bike.documents.insuranceExpiry,
