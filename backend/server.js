@@ -30,6 +30,7 @@ function getDb() {
         await client.connect();
         const database = client.db(DB_NAME);
         await Promise.all([
+          database.collection('crash_events').createIndex({ riderEmail: 1, timestamp: -1 }),
           database.collection('trips').createIndex({ userEmail: 1, startTime: -1 }),
           database.collection('track_points').createIndex({ tripId: 1, timestamp: 1 }),
           database.collection('sessions').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
@@ -786,50 +787,9 @@ app.delete('/api/parent/notifications/:id', requireSession, requireGuardian, asy
   res.json({ success: true });
 });
 
-app.post('/api/emergency/crash-event', requireSession, requireRider, async (req, res) => {
-  const { latitude, longitude, impactG, rollAngle, speedKmh } = req.body || {};
-  if (![latitude, longitude, impactG, rollAngle, speedKmh].every(Number.isFinite)
-      || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) {
-    return res.status(400).json({ error: 'A valid GPS fix and impact readings are required.' });
-  }
-  const { name: riderName, email: riderEmail } = publicUser(req.user);
-  const event = {
-    id: crypto.randomUUID(), riderEmail, riderName, latitude, longitude, impactG, rollAngle, speedKmh,
-    timestamp: new Date().toISOString(),
-    mapsUrl: `https://www.google.com/maps?q=${latitude},${longitude}`
-  };
-  await req.db.collection('crash_events').insertOne(event);
-  await req.db.collection('parent_notifications').insertOne({
-    id: event.id, riderEmail, type: 'sos', severity: 'critical',
-    title: 'Rider crash alert',
-    message: `${riderName} sent a crash alert from Rhody.`,
-    timestamp: event.timestamp, location: { latitude, longitude }, mapsUrl: event.mapsUrl
-  });
-  res.status(201).json({ success: true, message: 'Crash alert shared with approved guardians.', event });
-});
-
-// GET /api/telemetry/advanced-metrics (100% Genuine Sensor & Telemetry Data)
-app.get('/api/telemetry/advanced-metrics', (req, res) => {
-  const riderEmail = req.query.riderEmail || 'pilot@rhody.io';
-  res.json({
-    success: true,
-    riderEmail,
-    apexCornering: {
-      leftMaxDeg: null,
-      rightMaxDeg: null,
-      recentCorner: null
-    },
-    elevationProfile: {
-      currentAltM: null,
-      peakAltM: null,
-      climbGainM: 0,
-      gradePercent: 0.0,
-      status: 'STANDBY'
-    },
-    crosswindRadar: null,
-    recentCrashes: crashBlackBoxEvents.slice(0, 5)
-  });
-});
+const incidents = require('./incidents');
+app.post('/api/emergency/crash-event', requireSession, requireRider, incidents.record);
+app.get('/api/telemetry/advanced-metrics', requireSession, requireRider, incidents.metrics);
 
 // App APK & Release Download Redirects
 app.get('/download', (req, res) => {

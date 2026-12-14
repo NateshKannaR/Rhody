@@ -409,19 +409,7 @@ fun DashboardScreen(
             },
             onDispatchSos = {
                 showCrashTestDialog = false
-                val auth = AuthManager.authState.value
-                coroutineScope.launch {
-                    CloudSyncManager.dispatchCrashSosToMongo(
-                        latitude = metrics.currentLatitude ?: 12.9716,
-                        longitude = metrics.currentLongitude ?: 77.5946,
-                        speedKmh = metrics.currentSpeedKmh,
-                        gForce = liveGForce.lateralG,
-                        tiltAngle = 78.5f,
-                        riderName = auth.user?.name ?: "Pilot",
-                        riderEmail = auth.user?.email ?: "pilot@rhody.io"
-                    )
-                }
-                Toast.makeText(context, "Emergency SOS Dispatched to Guardians & Rhody Cloud!", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, "Simulation complete. No alert sent.", Toast.LENGTH_LONG).show()
             }
         )
     }
@@ -781,18 +769,18 @@ fun DashboardCrashTestDialog(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Icon(Icons.Default.Warning, contentDescription = null, tint = RacingRed)
-                Text("G-SHOCK CRASH DETECTION", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Black)
+                Text("CRASH SIMULATION", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Black)
             }
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "Autonomous IMU Black Box detected rapid deceleration (4.2G) & severe tilt (78.5\u00B0).",
+                    text = "Example sensor data: rapid deceleration (4.2G) & severe tilt (78.5\u00B0).",
                     color = TextPrimary,
                     fontSize = 12.sp
                 )
                 Text(
-                    text = "Countdown armed: Guardian Parents will be automatically alerted with GPS beacon coordinates.",
+                    text = "Practice only. No location or alert will be sent.",
                     color = TextSecondary,
                     fontSize = 11.sp
                 )
@@ -808,7 +796,7 @@ fun DashboardCrashTestDialog(
         },
         dismissButton = {
             TextButton(onClick = onDispatchSos) {
-                Text("DISPATCH SOS NOW", color = RacingRed, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                Text("FINISH TEST", color = RacingRed, fontWeight = FontWeight.Bold, fontSize = 11.sp)
             }
         }
     )

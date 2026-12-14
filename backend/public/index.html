@@ -1871,7 +1871,7 @@
                 <span class="text-[9px] uppercase text-slate-400 block font-bold">Aerodynamic Drag Penalty</span>
                 <span id="crosswindDragPenaltyVal" class="text-sm font-black text-rose-400 font-mono-numbers">--% Resistance</span>
               </div>
-              <button onclick="triggerCrashDetection(4.2, 78.5)" class="px-2.5 py-1 text-[10px] font-bold rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 transition flex items-center space-x-1" title="Test Autonomous Fall & Impact Detection">
+              <button onclick="triggerCrashDetection(4.2, 78.5, true)" class="px-2.5 py-1 text-[10px] font-bold rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 transition flex items-center space-x-1" title="Test Autonomous Fall & Impact Detection">
                 <svg class="w-3.5 h-3.5 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
                 <span>Test Crash Box</span>
               </button>
@@ -3270,17 +3270,17 @@
       <!-- Headline -->
       <div class="space-y-1">
         <span class="px-3 py-1 text-[10px] font-black uppercase tracking-widest rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40">
-          AUTONOMOUS BLACK BOX SENSOR TRIGGER
+          Experimental • not certified
         </span>
-        <h2 class="text-xl sm:text-2xl font-black text-white tracking-tight uppercase">High-G Impact &amp; Rollover Detected</h2>
+        <h2 class="text-xl sm:text-2xl font-black text-white tracking-tight uppercase" id="incidentTitle">Possible crash</h2>
         <p class="text-xs text-slate-300 leading-relaxed max-w-sm mx-auto">
-          Rapid deceleration or bike tilt exceeding safety thresholds detected. Dispatching automatic emergency telemetry beacon if unacknowledged.
+          Real alerts appear in the guardian dashboard. Delivery is not guaranteed. Call emergency services if needed.
         </p>
       </div>
 
       <!-- Big Abort Countdown Timer -->
       <div class="py-3 px-6 rounded-2xl bg-rose-950/30 border border-rose-500/30 max-w-xs mx-auto">
-        <span class="text-[10px] uppercase font-bold text-rose-300 tracking-widest block mb-1">Automatic Guardian SOS In</span>
+        <span class="text-[10px] uppercase font-bold text-rose-300 tracking-widest block mb-1">Countdown</span>
         <div class="flex items-baseline justify-center space-x-1">
           <span id="crashCountdownSec" class="text-6xl font-black text-rose-400 font-mono-numbers">30</span>
           <span class="text-sm font-bold text-rose-300 font-mono">SEC</span>
@@ -3299,7 +3299,7 @@
         </div>
         <div class="p-2.5 rounded-xl bg-white/[0.03] border border-white/10">
           <span class="text-[9px] uppercase text-slate-400 block font-bold">GPS Fix</span>
-          <span id="crashCoordsVal" class="text-[10px] font-bold text-cyan-300 block mt-1 truncate">11.01&deg;N, 76.95&deg;E</span>
+          <span id="crashCoordsVal" class="text-[10px] font-bold text-cyan-300 block mt-1 truncate">Unavailable</span>
         </div>
       </div>
 
@@ -3319,6 +3319,7 @@
   </div>
 
   <!-- Application Logic -->
-  <script src="/app.js?v=2.5.1"></script>
+  <script src="/fix.js"></script>
+  <script src="/app.js?v=3"></script>
 </body>
 </html>

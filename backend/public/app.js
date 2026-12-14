@@ -2050,6 +2050,7 @@ function startNewTripSession() {
   isTripPaused = false;
   tripStartTime = new Date();
   tripElapsedSeconds = 0;
+  lastKnownGpsFix = null;
   activeTripPoints = [];
   activeTripDistanceKm = 0.0;
   peakTripSpeed = 0.0;
@@ -2120,8 +2121,10 @@ function handleRealGpsFix(position) {
 
   const lat = position.coords.latitude;
   const lng = position.coords.longitude;
-  const alt = position.coords.altitude ? Math.round(position.coords.altitude) : null;
-  const timestamp = position.timestamp || Date.now();
+  const alt = position.coords.altitude ?? null;
+  const timestamp = position.timestamp;
+  const fix = qualifiedFix({ latitude: lat, longitude: lng, accuracyMeters: position.coords.accuracy, fixTimestamp: timestamp });
+  if (!fix || timestamp <= (lastKnownGpsFix?.timestamp ?? 0)) return;
 
   let speedKmh = 0.0;
 
@@ -2169,10 +2172,11 @@ function handleRealGpsFix(position) {
     updateElevationUI(alt);
   }
 
-  lastKnownGpsFix = { lat, lng, altitude: alt, timestamp };
+  lastKnownGpsFix = { ...fix, lat, lng, altitude: alt, timestamp, heading: position.coords.heading };
 
   // Store real track point
   activeTripPoints.push({
+    accuracyMeters: fix.accuracyMeters, heading: position.coords.heading,
     latitude: lat,
     longitude: lng,
     altitudeMeters: alt,
@@ -3421,6 +3425,7 @@ function handlePlatformLogout() {
   allTripsCache = [];
   activeAnalysisTrip = null;
   activeAnalysisPoints = [];
+  lastKnownGpsFix = null;
   activeTripPoints = [];
   pendingTripSync = null;
   document.getElementById('btnRetryTripSync').classList.add('hidden');
@@ -4045,11 +4050,11 @@ function initParentMap() {
     return;
   }
 
-  const defaultCoords = [12.9716, 77.5946];
+
   parentMapInstance = L.map('parentLiveMap', {
     zoomControl: true,
     attributionControl: false
-  }).setView(defaultCoords, 14);
+  }).fitWorld();
 
   L.tileLayer(esriDarkLayerUrl, {
     maxZoom: 19
@@ -4061,7 +4066,7 @@ function recenterParentMap() {
   if (parentMapMarker) {
     parentMapInstance.setView(parentMapMarker.getLatLng(), 15, { animate: true });
   } else {
-    parentMapInstance.setView([12.9716, 77.5946], 14, { animate: true });
+    parentMapInstance.fitWorld();
   }
 }
 
@@ -4620,28 +4625,13 @@ function stopCrashSirenAudio() {
   }
 }
 
-function triggerCrashDetection(impactG = 4.2, rollDeg = 78.5) {
+function triggerCrashDetection(impactG, rollDeg, simulation = false) {
   if (isCrashDetectionActive) return;
   isCrashDetectionActive = true;
 
-  // Gather coordinates from last known GPS fix or Bengaluru fallback
-  let lat = 12.9716;
-  let lng = 77.5946;
-  if (lastKnownGpsFix && lastKnownGpsFix.latitude && lastKnownGpsFix.longitude) {
-    lat = Number(lastKnownGpsFix.latitude);
-    lng = Number(lastKnownGpsFix.longitude);
-  }
-
-  currentCrashPayload = {
-    riderEmail: riderProfile ? (riderProfile.email || 'pilot@rhody.io') : 'pilot@rhody.io',
-    riderName: riderProfile ? (riderProfile.name || "Pilot") : "Pilot",
-    latitude: lat,
-    longitude: lng,
-    impactG: Number(impactG),
-    rollAngle: Number(rollDeg),
-    speedKmh: Number((typeof liveSpeedKmh === 'number' ? liveSpeedKmh : 0).toFixed(1)),
-    timestamp: new Date().toISOString()
-  };
+  const fix = qualifiedFix(lastKnownGpsFix);
+  currentCrashPayload = { ...fix, impactG, rollAngle: rollDeg, simulation,
+    speedKmh: fix && Number.isFinite(liveSpeedKmh) ? liveSpeedKmh : null };
 
   // Populate Modal DOM Elements
   const impactEl = document.getElementById('crashImpactGVal');
@@ -4652,7 +4642,8 @@ function triggerCrashDetection(impactG = 4.2, rollDeg = 78.5) {
 
   if (impactEl) impactEl.textContent = `${impactG.toFixed(1)} G`;
   if (tiltEl) tiltEl.textContent = `${rollDeg.toFixed(1)}\u00B0`;
-  if (coordsEl) coordsEl.textContent = `${lat.toFixed(4)}\u00B0N, ${lng.toFixed(4)}\u00B0E`;
+  document.getElementById('incidentTitle').textContent = simulation ? 'Simulation • no alert will be sent' : 'Possible crash • unverified';
+  if (coordsEl) coordsEl.textContent = fix ? fix.latitude.toFixed(4) + ', ' + fix.longitude.toFixed(4) + ' ±' + fix.accuracyMeters + ' m • ' + new Date(fix.fixTimestamp).toLocaleTimeString() : 'Location unavailable';
   if (countEl) countEl.textContent = '30';
 
   if (modal) modal.classList.remove('hidden');
@@ -4679,6 +4670,7 @@ function triggerCrashDetection(impactG = 4.2, rollDeg = 78.5) {
 }
 
 function cancelCrashEmergency() {
+  currentCrashPayload = null;
   if (crashCountdownTimer) {
     clearInterval(crashCountdownTimer);
     crashCountdownTimer = null;
@@ -4703,23 +4695,17 @@ async function dispatchCrashEmergency(immediate = false) {
   const modal = document.getElementById('crashEmergencyModal');
   if (modal) modal.classList.add('hidden');
 
-  if (!currentCrashPayload) {
-    currentCrashPayload = {
-      riderEmail: riderProfile ? (riderProfile.email || 'pilot@rhody.io') : 'pilot@rhody.io',
-      riderName: riderProfile ? (riderProfile.name || "Pilot") : "Pilot",
-      latitude: 12.9716,
-      longitude: 77.5946,
-      impactG: 4.2,
-      rollAngle: 78.5,
-      speedKmh: 0,
-      timestamp: new Date().toISOString()
-    };
-  }
+  const payload = currentCrashPayload;
+  currentCrashPayload = null;
+  if (!payload) return;
+  if (payload.simulation) return showToast('Simulation complete. No alert sent.', 'info');
+  const fix = qualifiedFix(lastKnownGpsFix);
+  const body = { impactG: payload.impactG, rollAngle: payload.rollAngle, speedKmh: payload.speedKmh, ...fix };
 
   try {
-    await apiRequest('/api/emergency/crash-event', { method: 'POST', body: JSON.stringify(currentCrashPayload) });
+    await apiRequest('/api/emergency/crash-event', { method: 'POST', body: JSON.stringify(body) });
 
-    showToast('Crash alert shared with approved guardians.', 'info');
+    showToast('Alert recorded for approved guardians. Delivery unconfirmed.', 'info');
 
     // Refresh parent notifications if viewing parent dashboard
     if (typeof fetchParentNotifications === 'function') {
@@ -5091,7 +5077,7 @@ function initAdvancedMotorsportModules() {
   }
 
   // Optional: load genuine server telemetry snapshot
-  fetch('/api/telemetry/advanced-metrics')
+  fetch('/api/telemetry/advanced-metrics', { headers: getAuthHeaders() })
     .then(function(res) { return res.json(); })
     .then(function(data) {
       if (!data || !data.success) return;

@@ -60,13 +60,13 @@ class GpsQualityFilter(
         }
 
         // 2. Horizontal accuracy validation
-        if (incomingFix.accuracyMeters <= 0f || incomingFix.accuracyMeters > config.maxAcceptableAccuracyMeters) {
+        if (!incomingFix.accuracyMeters.isFinite() || incomingFix.accuracyMeters <= 0f || incomingFix.accuracyMeters > config.maxAcceptableAccuracyMeters) {
             return FilterResult(accepted = false, reason = FilterRejectionReason.POOR_ACCURACY)
         }
 
         // 3. Staleness validation
         val ageMs = currentTimeMs - incomingFix.timestamp
-        if (ageMs > config.maxLocationStalenessMs) {
+        if (ageMs < 0L || ageMs > config.maxLocationStalenessMs) {
             return FilterResult(accepted = false, reason = FilterRejectionReason.STALE_LOCATION)
         }
 

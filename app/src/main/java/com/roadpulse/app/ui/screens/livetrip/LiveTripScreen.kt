@@ -771,7 +771,7 @@ fun LiveTripScreen(
             },
             onDispatchSos = {
                 showCrashTestDialog = false
-                Toast.makeText(context, "Emergency SOS beacon triggered!", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, "Simulation complete. No alert sent.", Toast.LENGTH_LONG).show()
             }
         )
     }
