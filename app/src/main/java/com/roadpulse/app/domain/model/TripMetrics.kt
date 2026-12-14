@@ -15,7 +15,8 @@ data class TripMetrics(
     val tripStatus: TripStatus = TripStatus.IDLE,
     val recordedPointsCount: Int = 0,
     val currentLatitude: Double? = null,
-    val currentLongitude: Double? = null
+    val currentLongitude: Double? = null,
+    val fixTimestamp: Long? = null
 ) {
     val totalDistanceKm: Double
         get() = totalDistanceMeters / 1000.0

@@ -77,6 +77,7 @@ import com.roadpulse.app.ui.components.GpsStatusBadge
 import com.roadpulse.app.ui.components.RouteMapView
 import com.roadpulse.app.ui.components.SprintDynoCard
 import com.roadpulse.app.ui.screens.dashboard.DashboardCrashTestDialog
+import kotlinx.coroutines.launch
 import com.roadpulse.app.ui.screens.dashboard.DashboardHudMirrorDialog
 import com.roadpulse.app.ui.components.ModernIconBadge
 import com.roadpulse.app.ui.components.BadgeShape
@@ -109,6 +110,7 @@ fun LiveTripScreen(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val shareScope = androidx.compose.runtime.rememberCoroutineScope()
     val app = context.applicationContext as? RoadPulseApp
     val tripRepository = remember { app?.container?.tripRepository }
     val recentTrips by (tripRepository?.allTrips ?: flowOf(emptyList())).collectAsState(initial = emptyList())
@@ -351,14 +353,18 @@ fun LiveTripScreen(
                     .background(CarbonDark.copy(alpha = 0.92f))
                     .border(1.dp, CardBorder, RoundedCornerShape(12.dp))
                     .clickable(enabled = metrics.activeTripId != null) {
-                        val shareUrl = CloudSyncManager.liveShareUrl(metrics.activeTripId)
-                            ?: return@clickable
-                        val sendIntent = Intent().apply {
-                            action = Intent.ACTION_SEND
-                            putExtra(Intent.EXTRA_TEXT, "Track my live motorcycle ride on Rhody: $shareUrl")
-                            type = "text/plain"
+                        shareScope.launch {
+                            val shareUrl = CloudSyncManager.liveShareUrl(metrics.activeTripId)
+                            if (shareUrl == null) {
+                                Toast.makeText(context, "Could not create ride link", Toast.LENGTH_SHORT).show()
+                                return@launch
+                            }
+                            val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                                putExtra(Intent.EXTRA_TEXT, "Rhody live location (one hour): $shareUrl")
+                                type = "text/plain"
+                            }
+                            context.startActivity(Intent.createChooser(sendIntent, "Share one-hour ride link"))
                         }
-                        context.startActivity(Intent.createChooser(sendIntent, "Share Live Ride with Parents"))
                     }
                     .padding(horizontal = 12.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -374,7 +380,7 @@ fun LiveTripScreen(
                     Spacer(modifier = Modifier.width(8.dp))
                     Column {
                         Text(
-                            text = "LIVE TELEMETRY BEACON",
+                            text = "SHARE ONE-HOUR LINK",
                             color = TextPrimary,
                             fontSize = 9.sp,
                             fontWeight = FontWeight.Bold,

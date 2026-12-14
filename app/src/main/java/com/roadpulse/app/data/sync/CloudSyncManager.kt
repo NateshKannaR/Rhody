@@ -168,9 +168,19 @@ object CloudSyncManager {
         return id
     }
 
-    fun liveShareUrl(tripId: Long?): String? {
-        val userId = com.roadpulse.app.data.auth.AuthManager.authState.value.user?.id ?: return null
-        return tripId?.let { "$serverBaseUrl/?live=${liveShareId(it, userId)}" }
+    suspend fun liveShareUrl(tripId: Long?): String? {
+        val auth = com.roadpulse.app.data.auth.AuthManager
+        val userId = auth.authState.value.user?.id ?: return null
+        val id = liveShareId(tripId ?: return null, userId)
+        val response = auth.cloudRequest("/api/trips/$id/share", "POST", JSONObject()).getOrNull()
+        val token = response?.optString("token")?.takeIf { it.length == 43 } ?: return null
+        return "$serverBaseUrl/?live=shared#$token"
+    }
+
+    suspend fun revokeLink(tripId: Long): Boolean {
+        val auth = com.roadpulse.app.data.auth.AuthManager
+        val userId = auth.authState.value.user?.id ?: return false
+        return auth.cloudRequest("/api/trips/${liveShareId(tripId, userId)}/share", "DELETE").isSuccess
     }
 
     suspend fun broadcastLiveBeacon(
@@ -204,6 +214,8 @@ object CloudSyncManager {
                 put("isMoving", isMoving)
                 put("currentSpeedKmh", metrics.currentSpeedKmh.toDouble())
                 put("maxSpeedKmh", metrics.maxSpeedKmh.toDouble())
+                put("fixTimestamp", metrics.fixTimestamp ?: JSONObject.NULL)
+                put("accuracyMeters", metrics.accuracyMeters.toDouble())
                 put("latitude", metrics.currentLatitude ?: JSONObject.NULL)
                 put("longitude", metrics.currentLongitude ?: JSONObject.NULL)
                 if (batteryPercent != null) put("batteryPercent", batteryPercent)

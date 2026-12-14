@@ -41,7 +41,16 @@ object AuthManager {
     fun init(context: Context) {
         if (::prefs.isInitialized) return
         prefs = context.applicationContext.getSharedPreferences("roadpulse_auth_prefs", Context.MODE_PRIVATE)
-        val token = prefs.getString("auth_token", null) ?: return
+        val token = runCatching {
+            prefs.getString("sealed_token", null)?.let(SessionCipher::open)
+                ?: prefs.getString("auth_token", null)?.also {
+                    prefs.edit().putString("sealed_token", SessionCipher.seal(it))
+                        .remove("auth_token").apply()
+                }
+        }.getOrElse {
+            clearLocalSession()
+            null
+        } ?: return
         if (token.length != 43) {
             clearLocalSession()
             return
@@ -161,7 +170,8 @@ object AuthManager {
             .putString("user_email", user.email)
             .putString("user_name", user.name)
             .putString("user_role", user.role)
-            .putString("auth_token", token)
+            .remove("auth_token")
+            .putString("sealed_token", SessionCipher.seal(token))
             .apply()
         _authState.value = AuthState(true, user, token)
     }

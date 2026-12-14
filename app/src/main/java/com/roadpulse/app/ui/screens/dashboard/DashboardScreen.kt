@@ -1497,10 +1497,13 @@ fun LegalDocCard(
     }
 }
 
-private fun shareLiveRideViaWhatsApp(context: Context, speedKmh: Float, activeTripId: Long?) {
-    val shareUrl = CloudSyncManager.liveShareUrl(activeTripId) ?: return
+private suspend fun shareLiveRideViaWhatsApp(context: Context, speedKmh: Float, activeTripId: Long?) {
+    val shareUrl = CloudSyncManager.liveShareUrl(activeTripId) ?: run {
+        Toast.makeText(context, "Could not create link. Check your connection.", Toast.LENGTH_SHORT).show()
+        return
+    }
     try {
-        val message = "RHODY LIVE RIDE BEACON:\nI am riding my bike right now!\nCurrent Speed: ${"%.1f".format(speedKmh)} km/h\nTrack my live location & safety status here:\n$shareUrl"
+        val message = "RHODY LIVE RIDE BEACON:\nI am riding my bike right now!\nCurrent Speed: ${"%.1f".format(speedKmh)} km/h\nLive location link (one hour):\n$shareUrl"
         val intent = Intent(Intent.ACTION_VIEW).apply {
             data = Uri.parse("https://wa.me/?text=${Uri.encode(message)}")
         }
@@ -2459,6 +2462,7 @@ fun DashboardGuardianSafetySection(
 ) {
     val context = LocalContext.current
 
+    val linkScope = rememberCoroutineScope()
     val icePrefs = remember { context.getSharedPreferences("rhody_ice_prefs", Context.MODE_PRIVATE) }
     val emergencyName = icePrefs.getString("ice_contact_name", null) ?: "Emergency Services"
     val emergencyPhone = icePrefs.getString("ice_contact_phone", null) ?: "112"
@@ -2598,9 +2602,16 @@ fun DashboardGuardianSafetySection(
                     }
                 }
 
-                // 1-Tap WhatsApp Share Ride Button
+                activeTripId?.let { id ->
+                    androidx.compose.material3.TextButton(onClick = {
+                        linkScope.launch {
+                            val message = if (CloudSyncManager.revokeLink(id)) "Link revoked" else "Revocation failed. Retry."
+                            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                        }
+                    }) { Text("Revoke one-hour ride link") }
+                }
                 Button(
-                    onClick = { shareLiveRideViaWhatsApp(context, currentSpeedKmh, activeTripId) },
+                    onClick = { linkScope.launch { shareLiveRideViaWhatsApp(context, currentSpeedKmh, activeTripId) } },
                     enabled = activeTripId != null,
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(

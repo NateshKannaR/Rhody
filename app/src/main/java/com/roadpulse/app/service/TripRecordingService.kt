@@ -474,6 +474,7 @@ class TripRecordingService : LifecycleService() {
             activeTripId = activeTripId,
             tripStatus = tripStatus,
             currentLatitude = fix.latitude,
+            fixTimestamp = fix.timestamp,
             currentLongitude = fix.longitude
         )
 
