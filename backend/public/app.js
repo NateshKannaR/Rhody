@@ -1563,11 +1563,11 @@ function renderServiceHistoryTable() {
   tbody.innerHTML = list.map(item => {
     return `
       <tr class="hover:bg-white/[0.02] transition">
-        <td class="py-2.5 px-3 text-white font-mono font-medium">${item.date}</td>
-        <td class="py-2.5 px-3 text-slate-300">${item.center}</td>
-        <td class="py-2.5 px-3 text-cyan-400 font-mono font-bold">${(item.odo || 0).toLocaleString()} KM</td>
-        <td class="py-2.5 px-3 text-slate-400 max-w-xs truncate" title="${item.workDone || ''}">${item.workDone || '-'}</td>
-        <td class="py-2.5 px-3 text-right font-mono font-bold text-emerald-400">₹${(item.cost || 0).toLocaleString()}</td>
+        <td class="py-2.5 px-3 text-white font-mono font-medium">${escapeHtml(item.date)}</td>
+        <td class="py-2.5 px-3 text-slate-300">${escapeHtml(item.center)}</td>
+        <td class="py-2.5 px-3 text-cyan-400 font-mono font-bold">${escapeHtml((item.odo || 0).toLocaleString())} KM</td>
+        <td class="py-2.5 px-3 text-slate-400 max-w-xs truncate" title="${escapeHtml(item.workDone || '')}">${escapeHtml(item.workDone || '-')}</td>
+        <td class="py-2.5 px-3 text-right font-mono font-bold text-emerald-400">₹${escapeHtml((item.cost || 0).toLocaleString())}</td>
       </tr>
     `;
   }).join('');
@@ -1685,10 +1685,10 @@ function renderParentingView() {
       motionStatus.textContent = `BIKE IS MOVING — ${liveSpeedKmh.toFixed(1)} KM/H`;
       motionStatus.className = 'text-xs text-emerald-400 font-mono font-bold block mt-1 tracking-wider';
     } else if (isTripRecording) {
-      motionStatus.textContent = 'BIKE IS STATIONARY (IDLE ENGINE)';
+      motionStatus.textContent = 'NO MOVEMENT REPORTED';
       motionStatus.className = 'text-xs text-amber-400 font-mono font-bold block mt-1 tracking-wider';
     } else {
-      motionStatus.textContent = 'PARKED AT BASECAMP (ENGINE OFF)';
+      motionStatus.textContent = 'NO ACTIVE RECORDING';
       motionStatus.className = 'text-xs text-slate-400 font-mono font-bold block mt-1 tracking-wider';
     }
   }
@@ -1705,13 +1705,37 @@ function renderParentingView() {
   }
 }
 
+let rideLink = null;
 function getParentLiveBeaconUrl() {
-  return isTripRecording && activeTripId ? `${window.location.origin}/?live=${activeTripId}` : '';
+  return isTripRecording && rideLink?.id === activeTripId && Date.now() < rideLink.until ? rideLink.url : '';
+}
+
+async function createRideLink() {
+  if (!isTripRecording) return showToast('Start recording before sharing.', 'info');
+  const id = activeTripId;
+  try {
+    const result = await apiRequest('/api/trips/' + id + '/share', { method: 'POST' });
+    if (!isTripRecording || activeTripId !== id) return;
+    rideLink = { id, until: Date.parse(result.expiresAt), url: location.origin + '/?live=shared#' + result.token };
+    renderParentingView();
+    showToast('Link ready for one hour. Anyone with it can see this ride.', 'info');
+  } catch { showToast('Could not create a link.', 'error'); }
+}
+
+async function revokeRideLink() {
+  if (!rideLink) return;
+  const link = rideLink;
+  try {
+    await apiRequest('/api/trips/' + link.id + '/share', { method: 'DELETE' });
+    if (rideLink === link) rideLink = null;
+    renderParentingView();
+    showToast('Sharing link revoked.', 'info');
+  } catch { showToast('Revocation unconfirmed. Retry when connected.', 'error'); }
 }
 
 function openParentViewNewTab() {
   const url = getParentLiveBeaconUrl();
-  if (!url) return showToast('Start recording a ride to share its live link.', 'info');
+  if (!url) return showToast('Start a ride and enable a one-hour link in Guardian.', 'info');
   window.open(url, '_blank', 'noopener');
 }
 
@@ -2289,15 +2313,17 @@ function startRealLiveBeaconBroadcast() {
   beaconPushInterval = setInterval(function() {
     if (!isTripRecording || !activeTripId) return;
 
+    const fix = qualifiedFix(lastKnownGpsFix);
     const payload = {
+      ...fix,
       tripId: activeTripId,
       riderName: riderProfile.name || "Pilot",
       status: isTripPaused ? 'PAUSED' : 'RECORDING',
       isMoving: liveSpeedKmh >= 2.0,
       currentSpeedKmh: liveSpeedKmh,
       maxSpeedKmh: peakTripSpeed,
-      latitude: lastKnownGpsFix?.lat ?? null,
-      longitude: lastKnownGpsFix?.lng ?? null,
+      latitude: fix?.latitude ?? null,
+      longitude: fix?.longitude ?? null,
       altitudeMeters: lastKnownGpsFix ? lastKnownGpsFix.altitude : null,
       totalDistanceKm: activeTripDistanceKm,
       elapsedTimeMs: tripElapsedSeconds * 1000,
@@ -2356,6 +2382,7 @@ function togglePauseTripSession() {
 function finishTripSession() {
   if (!isTripRecording) return;
 
+  void revokeRideLink();
   isTripRecording = false;
   isTripPaused = false;
 
@@ -2446,7 +2473,7 @@ async function syncFinishedTrip() {
 
 function shareTripWithParents() {
   const liveUrl = getParentLiveBeaconUrl();
-  if (!liveUrl) return showToast('Start recording a ride to share its live link.', 'info');
+  if (!liveUrl) return showToast('Start a ride and enable a one-hour link in Guardian.', 'info');
   const riderName = riderProfile.name || "Pilot";
   const text = encodeURIComponent(`Hi! ${riderName} has started a motorcycle ride on Rhody. Track real live speed, motion status & GPS location here: ${liveUrl}`);
   window.open(`https://wa.me/?text=${text}`, '_blank');
@@ -2455,7 +2482,7 @@ function shareTripWithParents() {
 
 function copyParentTrackingLink() {
   const liveUrl = getParentLiveBeaconUrl();
-  if (!liveUrl) return showToast('Start recording a ride to share its live link.', 'info');
+  if (!liveUrl) return showToast('Start a ride and enable a one-hour link in Guardian.', 'info');
   navigator.clipboard.writeText(liveUrl).then(() => {
     showToast('Parent Live Safety link copied to clipboard!', 'success');
   }).catch(() => {
@@ -2477,8 +2504,8 @@ function initParentLiveTrackingMode(liveTripId) {
 
   async function refresh() {
     try {
-      const beacon = await apiRequest(`/api/trips/${encodeURIComponent(liveTripId)}/live`);
-      status.textContent = beacon.status === 'PAUSED' ? 'Ride paused' : 'Live ride update';
+      const beacon = await apiRequest("/api/v1/shared-ride", { headers: { "X-Ride-Link": window.location.hash.slice(1) } });
+      status.textContent = beacon.status === 'PAUSED' ? 'Ride paused' : 'Updated ' + new Date(beacon.updatedAt).toLocaleTimeString();
       speed.textContent = `${beacon.currentSpeedKmh.toFixed(1)} km/h`;
       distance.textContent = `${beacon.totalDistanceKm.toFixed(2)} km`;
       const hasLocation = Number.isFinite(beacon.latitude) && Number.isFinite(beacon.longitude);
@@ -3414,6 +3441,7 @@ function handlePlatformLogout() {
   authToken = null;
   currentAuthUser = null;
 
+  void revokeRideLink();
   isTripRecording = false;
   isTripPaused = false;
   clearInterval(tripTimerInterval);

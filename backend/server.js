@@ -30,6 +30,9 @@ function getDb() {
         await client.connect();
         const database = client.db(DB_NAME);
         await Promise.all([
+          database.collection('ride_links').createIndex({ userEmail: 1, tripId: 1 }, { unique: true }),
+          database.collection('ride_links').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
+          database.collection('ride_links').createIndex({ digest: 1 }),
           database.collection('crash_events').createIndex({ riderEmail: 1, timestamp: -1 }),
           database.collection('trips').createIndex({ userEmail: 1, startTime: -1 }),
           database.collection('track_points').createIndex({ tripId: 1, timestamp: 1 }),
@@ -49,7 +52,15 @@ function getDb() {
   return clientPromise;
 }
 
-app.use(cors());
+app.disable('x-powered-by');
+app.use(require('helmet')({ contentSecurityPolicy: false, crossOriginEmbedderPolicy: false }));
+const origins = (process.env.ALLOWED_ORIGINS || '').split(',').map(x => x.trim()).filter(Boolean);
+app.use(cors({ origin: origins }));
+if (process.env.VERCEL) app.set('trust proxy', 1);
+app.use(['/api/auth/login', '/api/auth/register'], require('express-rate-limit').rateLimit({
+  windowMs: 60000, limit: 12, standardHeaders: 'draft-7', legacyHeaders: false,
+  message: { error: 'Too many attempts. Wait a minute and retry.' }
+}));
 app.use(express.json({ limit: '50mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
@@ -459,7 +470,9 @@ app.post('/api/trips/:id/live', requireSession, requireRider, async (req, res) =
       timestamp
     } = req.body;
 
+    const fix = require('./public/fix')(req.body);
     const beaconData = {
+      fixTimestamp: fix?.fixTimestamp ?? null,
       tripId,
       userEmail: req.user.email,
       riderName: riderName || 'Rider',
@@ -469,8 +482,8 @@ app.post('/api/trips/:id/live', requireSession, requireRider, async (req, res) =
       maxSpeedKmh: Number(maxSpeedKmh || 0),
       latitude: Number.isFinite(latitude) ? latitude : null,
       longitude: Number.isFinite(longitude) ? longitude : null,
-      altitudeMeters: altitudeMeters ? Number(altitudeMeters) : null,
-      batteryPercent: batteryPercent ? Number(batteryPercent) : null,
+      altitudeMeters: Number.isFinite(altitudeMeters) ? Number(altitudeMeters) : null,
+      batteryPercent: Number.isFinite(batteryPercent) ? Number(batteryPercent) : null,
       totalDistanceKm: Number(totalDistanceKm || 0),
       elapsedTimeMs: Number(elapsedTimeMs || 0),
       updatedAt: new Date(),
@@ -489,14 +502,9 @@ app.post('/api/trips/:id/live', requireSession, requireRider, async (req, res) =
   }
 });
 
-// Browser sharing links are unguessable. Android uses local numeric ride IDs.
-app.get('/api/trips/:id/live', async (req, res) => {
-  const tripId = req.params.id;
-  const isShareLink = /^trip_[0-9a-f-]{36}$/.test(tripId);
-  const user = await findSessionUser(req);
-  if (!user && !isShareLink) return res.status(404).json({ error: 'Live ride not found.' });
-  const query = { tripId, updatedAt: { $gte: new Date(Date.now() - 30000) } };
-  if (!isShareLink) query.userEmail = user.email;
+require('./sharing')(app, requireSession, requireRider);
+app.get('/api/trips/:id/live', requireSession, requireRider, async (req, res) => {
+  const query = { tripId: req.params.id, userEmail: req.user.email, updatedAt: { $gte: new Date(Date.now() - 30000) } };
   const beacon = await req.db.collection('live_beacons').findOne(query, { projection: { _id: 0, userEmail: 0 } });
   if (!beacon) return res.status(404).json({ error: 'Live ride not found.' });
   res.json(beacon);
@@ -504,7 +512,9 @@ app.get('/api/trips/:id/live', async (req, res) => {
 
 app.post('/api/trips/sync', requireSession, requireRider, async (req, res) => {
   const { trip, points } = req.body || {};
-  if (!trip || !Number.isFinite(new Date(trip.startTime).getTime()) || !Array.isArray(points)) {
+  if (!trip || !['string', 'number'].includes(typeof trip.startTime)
+      || !Array.isArray(points) || points.some(p => !p || typeof p !== 'object' || Array.isArray(p))
+      || !Number.isFinite(new Date(trip.startTime).getTime()) || !Array.isArray(points)) {
     return res.status(400).json({ error: 'A trip with a start time and track points is required.' });
   }
   const userEmail = req.user.email;
@@ -817,7 +827,7 @@ app.use((req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
-if (!process.env.VERCEL) {
+if (require.main === module && !process.env.VERCEL) {
   app.listen(PORT, "0.0.0.0", () => {
     console.log(`[Rhody Web Server] Running on http://localhost:${PORT}`);
   });

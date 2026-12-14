@@ -200,4 +200,11 @@ class GpsQualityFilterTest {
         assertTrue(result.isStationaryNoise)
         assertEquals(0f, result.sanitizedFix?.speedMps ?: -1f, 0.001f)
     }
+
+    @Test
+    fun rejectUnknownAccuracyAndFutureTime() {
+        val fix = GpsLocationFix(1000L, 0.0, 0.0, 0f, Float.NaN)
+        assertFalse(filter.evaluate(fix, null, 1000L).accepted)
+        assertFalse(filter.evaluate(fix.copy(accuracyMeters = 5f), null, 999L).accepted)
+    }
 }
