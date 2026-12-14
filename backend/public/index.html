@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="/ride.css">
   <title>Rhody &mdash; Precision Motorsport Telemetry &amp; Guardian Safety</title>
 
   <!-- Modern Motorsport App Icons (Mobile & Web) -->
@@ -2034,6 +2035,7 @@
     <!-- How He Travelled, Speed Heatmap by Place, Real Charts    -->
     <!-- ======================================================== -->
     <div id="viewAnalysis" class="space-y-6 hidden">
+      <div id="rideReplay">Choose a recorded ride for Time Machine.</div>
       
       <!-- Trip Selector Toolbar -->
       <div class="glass-panel p-5 flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-xl">
@@ -3339,6 +3341,7 @@
   </div>
 
   <!-- Application Logic -->
+  <script src="/ride.js"></script>
   <script src="/fuel.js"></script><script src="/fix.js"></script>
   <script src="/app.js?v=3"></script>
 </body>

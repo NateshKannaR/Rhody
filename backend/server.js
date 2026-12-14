@@ -62,6 +62,7 @@ app.use(['/api/auth/login', '/api/auth/register'], require('express-rate-limit')
   message: { error: 'Too many attempts. Wait a minute and retry.' }
 }));
 app.use(express.json({ limit: '50mb' }));
+app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'public', req.query.live ? 'index.html' : 'home.html')));
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.use('/api', async (req, res, next) => {

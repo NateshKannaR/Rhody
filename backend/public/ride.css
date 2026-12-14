@@ -1,0 +1,10 @@
+#rideReplay{background:#10161c;border:1px solid #293541;border-radius:14px;padding:clamp(12px,2vw,32px);color:#bfced7;font:14px/1.6 system-ui}
+#rideReplay .trace{display:grid;grid-template-columns:2fr 1fr;gap:24px;align-items:center}
+#rideReplay svg{width:100%;background:radial-gradient(#344452 1px,transparent 1px) 0 0/16px 16px}
+#rideReplay output{white-space:pre-line;display:block;font:13px/1.8 monospace}
+#rideReplay strong{font:bold clamp(24px,3vw,52px) system-ui;color:white;letter-spacing:-.04em}
+#rideReplay .timeline,#rideReplay .events{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
+#rideReplay button,#rideReplay select{font:600 14px system-ui;color:#65efff;background:#17252d;border:1px solid #3b5561;border-radius:6px;padding:10px;cursor:pointer}
+#rideReplay input{flex:1;min-width:60px;accent-color:#65efff}
+#rideReplay summary{cursor:pointer}
+@media(max-width:700px){#rideReplay .trace{display:block}#rideReplay input{order:-1;flex-basis:100%}}

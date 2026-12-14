@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RHODY 2.0 · Motorcycle intelligence</title>
+<script>if(localStorage.getItem('rhody_auth_token')) location.replace('/index.html')</script>
+<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/home.css"><link rel="stylesheet" href="/ride.css">
+</head><body>
+<header><strong><i>///</i> RHODY</strong><nav><a href="#replay">Time Machine</a><a href="#garage">Garage</a><a href="#guardian">Guardian</a></nav>
+<a href="/index.html">Sign in</a><a class="outline" href="/index.html?register">Create account</a></header>
+<main><section class="hero">
+<div><small>RHODY 2.0 &nbsp; / &nbsp; MOTORCYCLE INTELLIGENCE</small>
+<h1>Read the<br><em>ride.</em></h1>
+<p>Replay the bends, track every service and share your route with people you trust.</p>
+<div class="actions"><a class="primary" href="#replay">Try the demo &nbsp; ↓</a><a href="/download">Android app ↗</a></div></div>
+</section>
+<section id="replay"><small>01 &nbsp; / &nbsp; GUEST DEMO · SIMULATED DATA</small>
+<h2>Time Machine</h2><div id="rideReplay"></div></section>
+<div class="split"><section id="garage"><small>02 &nbsp; / &nbsp; GARAGE</small><h2>Inspect the bike</h2>
+<p>Rotate and zoom a reference motorcycle. Your service history and fuel ledger live in your account.</p>
+<button id="loadBike">Load 3D viewer ↗</button>
+</section><section id="guardian"><small>03 &nbsp; / &nbsp; GUARDIAN DEMO</small><h2>Share on your terms</h2>
+<p>Try a simulated check-in. No location is collected or shared here. A missing update cannot establish rider safety.</p>
+<button id="checkIn">Simulate check-in</button><p role="status" id="checkState">Sharing off</p>
+</section></div></main>
+<footer><span>RHODY &nbsp; / &nbsp; 2.0</span><a href="https://github.com/NateshKannaR/Rhody">GitHub ↗</a></footer>
+<script src="/ride.js"></script><script src="/demo.js"></script></body></html>

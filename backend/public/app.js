@@ -2639,6 +2639,7 @@ function onAnalysisTripSelect(tripId) {
 }
 
 function renderAnalysisEmptyState() {
+  mountReplay([]);
   const titleEl = document.getElementById('analysisTripTitle');
   if (titleEl) titleEl.textContent = 'Awaiting Telemetry Data';
 
@@ -2678,6 +2679,7 @@ function loadTripForAnalysis(tripId) {
 }
 
 function applyTripToAnalysis(trip) {
+  mountReplay([]);
   activeAnalysisTrip = trip;
   activeAnalysisPoints = [];
 
@@ -2724,6 +2726,7 @@ function applyTripToAnalysis(trip) {
 }
 
 function processRealAnalysisPoints(rawPoints) {
+  mountReplay(rawPoints);
   activeAnalysisPoints = rawPoints.map((p, i) => {
     return {
       index: i,
@@ -3216,7 +3219,7 @@ function showToast(message, type = 'info') {
 // Backed by MongoDB /api/auth/register, /api/auth/login, /api/auth/me
 // ========================================================
 var authSelectedRole = 'rider';
-var authActiveMode = 'signin';
+var authActiveMode = new URLSearchParams(location.search).has('register') ? 'register' : 'signin';
 var authToken = localStorage.getItem('rhody_auth_token') || null;
 var currentAuthUser = null;
 try {
