@@ -211,11 +211,11 @@ var i18nTranslations = {
     it: "Cabina", ja: "コックピット", hi: "कॉकपिट", ta: "காக்பிட்"
   },
   nav_trips: {
-    en: "Telemetry & Trips", es: "Telemetría y Viajes", fr: "Télémétrie & Trajets", de: "Telemetrie & Fahrten",
+    en: "Trips", es: "Telemetría y Viajes", fr: "Télémétrie & Trajets", de: "Telemetrie & Fahrten",
     it: "Telemetria e Viaggi", ja: "テレメトリ＆走行", hi: "टेलीमेट्री और यात्राएं", ta: "தொலைத்தொடர்பு & பயணங்கள்"
   },
   nav_specs: {
-    en: "Specs & Vault", es: "Especificaciones y Bóveda", fr: "Spécifications & Coffre", de: "Spezifikationen & Tresor",
+    en: "Garage", es: "Especificaciones y Bóveda", fr: "Spécifications & Coffre", de: "Spezifikationen & Tresor",
     it: "Specifiche e Cassaforte", ja: "仕様＆保管庫", hi: "विशेषताएं और वॉल्ट", ta: "விவரக்குறிப்புகள் & பெட்டகம்"
   },
   nav_hud: {
@@ -615,6 +615,7 @@ function dismissUnconfiguredMachineNotice() {
 }
 
 function renderCareerStatsFromTrips() {
+  renderActivity(allTripsCache);
   const odoEl = document.getElementById('careerOdoVal');
   const speedEl = document.getElementById('careerPeakSpeedVal');
   const leanEl = document.getElementById('careerMaxLeanVal');
@@ -3319,6 +3320,7 @@ function enterAccount(token, user) {
   riderProfile = { ...structuredClone(initialRiderProfile), ...user };
   bikeManagementData = structuredClone(initialBikeManagement);
   allTripsCache = [];
+  renderActivity([]);
   activeAnalysisTrip = null;
   activeAnalysisPoints = [];
   if (user.role === 'parent') {
@@ -3479,6 +3481,7 @@ function handlePlatformLogout() {
   riderGuardianPollTimer = null;
   if (gpsWatchId != null) navigator.geolocation.clearWatch(gpsWatchId);
   allTripsCache = [];
+  renderActivity([]);
   activeAnalysisTrip = null;
   activeAnalysisPoints = [];
   lastKnownGpsFix = null;
