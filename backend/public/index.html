@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="/utilities.css">
   <link rel="stylesheet" href="/ride.css">
   <title>Rhody &mdash; Precision Motorsport Telemetry &amp; Guardian Safety</title>
 
@@ -14,36 +15,10 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            rpObsidian: '#07090E',
-            rpCard: '#0E131F',
-            rpCardElevated: '#141A29',
-            rpCyan: '#00F0FF',
-            rpAmber: '#FFB703',
-            rpCrimson: '#FF3366',
-            rpEmerald: '#10B981',
-            rpAzure: '#38BDF8'
-          },
-          fontFamily: {
-            sans: ['Space Grotesk', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
-            mono: ['Space Mono', 'JetBrains Mono', 'SFMono-Regular', 'Consolas', 'monospace']
-          }
-        }
-      }
-    };
-  </script>
-
   <!-- Google Fonts: Space Grotesk & Space Mono (LiveSpeedTracker aesthetic) + JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 
   <!-- Leaflet CSS & JS for Real GPS Mapping -->
   <link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
@@ -317,9 +292,24 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 4rem;
+      gap: 1rem;
       color: #f0f8ff;
-      background: radial-gradient(ellipse at 85% 85%, #173d55, transparent 65%), #101c2c;
+      background: linear-gradient(#03070b99, transparent 32%, #04090edb 72%, #04090e),
+                  #101c2c url('/motorcycle.jpg') center 35% / cover;
+    }
+    .auth-brand .auth-wordmark { font: italic 800 24px Arial, sans-serif; letter-spacing: .09em; }
+    .auth-wordmark i, .auth-display em, .demo-link { color: #63efff; }
+    .auth-wordmark i { letter-spacing: -.08em; }
+    .auth-brand-copy { margin-top: auto; padding-top: 6rem; }
+    .demo-link { align-self: flex-start; font-weight: 700; padding: .6rem 0; }
+    .demo-link:hover { text-decoration: underline; }
+    #platformEntryModal .auth-panel { align-self: center; }
+    #platformEntryModal .auth-primary { background: #63efff; margin-top: .5rem; }
+    #platformEntryModal .auth-primary:hover { background: #aff8ff; }
+    @media (min-width: 640px) and (max-width: 850px) {
+      #platformEntryModal { padding: 1rem; }
+      #platformEntryModal .auth-shell { grid-template-columns: 2fr 3fr; }
+      .auth-brand { padding: 1.25rem; }
     }
     .auth-wordmark { display: flex; gap: .7rem; align-items: center; font-size: 1.25rem; font-weight: 700; }
     .auth-wordmark img { border-radius: 10px; }
@@ -364,7 +354,9 @@
     #navProfileName { max-width: 10ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     @media (max-width: 639px) {
       .auth-shell { grid-template-columns: minmax(0, 1fr); }
-      .auth-brand { padding: 1rem 1.25rem; }
+      .auth-brand { padding: 1rem 1.25rem; min-height: 155px; background-position: center 43%; }
+      .demo-link { font-size: .9rem; }
+      #platformEntryModal { padding: .75rem; }
       .auth-brand-copy { display: none; }
       .auth-panel { padding: 1.35rem 1.15rem; }
       #mobileBottomNav button { min-width: 0; }
@@ -2973,14 +2965,12 @@
   <section id="platformEntryModal" class="auth-page" role="dialog" aria-modal="true" aria-labelledby="authTitle">
     <div class="auth-shell">
       <aside class="auth-brand">
-        <div class="auth-wordmark">
-          <img src="/rhody_app_icon.png" alt="" width="40" height="40">
-          <span>Rhody</span>
-        </div>
+        <a class="auth-wordmark" href="/" aria-label="Rhody home"><i>///</i> RHODY</a>
         <div class="auth-brand-copy">
-          <p class="auth-display">Ride tracking and telemetry</p>
-          <p>Record your rides, review telemetry, and share live updates with a guardian you approve.</p>
+          <p class="auth-display">Read the<br><em>ride.</em></p>
+          <p>Replay your route, review your speed and share live updates with a guardian.</p>
         </div>
+        <a class="demo-link" href="/#replay">Try the ride demo</a>
       </aside>
 
       <div class="auth-panel">
