@@ -68,13 +68,14 @@ document.querySelectorAll('#activityRange button').forEach(button => {
 
 // Shortcuts stay within the active view and preserve recorder and form state.
 for (const [view, sections] of Object.entries({
+  Dashboard: {'Motorcycle':'#bikeOverview','Maintenance':'#maintenance','Fuel':'#fuelStats','Video guides':'#youtubeVideoGrid'},
   Trips: {'Sensors':'#rideSensors', 'Live map':'#tripsLiveMap', 'History':'#tripArchive'},
   Analysis: {'Replay':'#rideReplay', 'Route':'#analysisMap', 'Speed chart':'#analysisChartCanvas'},
   Settings: {'Profile':'[data-i18n="sec_rider_profile"]', 'Specs':'[data-i18n="sec_machine_specs"]',
     'Documents':'[data-i18n="sec_legal_vault"]', 'Emergency':'[data-i18n="sec_emergency_sos"]'}
 })) {
   const page = document.getElementById('view' + view);
-  const nav = document.createElement('nav');
+  const nav = page.querySelector('.dashboard-links') || document.createElement('nav');
   nav.className = 'section-jumps';
   nav.setAttribute('aria-label', view + ' sections');
   for (const [name, selector] of Object.entries(sections)) {
@@ -83,7 +84,7 @@ for (const [view, sections] of Object.entries({
     const button = document.createElement('button');
     button.textContent = name;
     button.onclick = () => {
-      const panel = target.closest('.glass-panel') || target;
+      const panel = target.closest('section, .glass-panel') || target;
       panel.tabIndex = -1;
       panel.focus({preventScroll:true});
       const offset = document.querySelector('header').offsetHeight + 16;
@@ -92,5 +93,49 @@ for (const [view, sections] of Object.entries({
     };
     nav.append(button);
   }
-  page.querySelector('.page-title').after(nav);
+  if (view !== 'Dashboard') {
+    const title = page.querySelector('.page-title');
+    const row = document.createElement('div');
+    row.className = 'view-heading';
+    title.before(row);
+    row.append(title, nav);
+  }
+}
+
+const accountMenu = document.getElementById('accountTools');
+const toolsToggle = document.getElementById('toolsToggle');
+function closeAccountTools() {
+  toolsToggle.setAttribute('aria-expanded', 'false');
+  document.getElementById('langDropdownMenu').classList.add('hidden');
+}
+toolsToggle.addEventListener('click', () => {
+  toolsToggle.setAttribute('aria-expanded', String(toolsToggle.getAttribute('aria-expanded') !== 'true'));
+});
+document.addEventListener('click', event => {
+  if (!toolsToggle.contains(event.target) && !event.target.closest('#langSelectorWrapper')) closeAccountTools();
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && toolsToggle.getAttribute('aria-expanded') === 'true') {
+    closeAccountTools();
+    toolsToggle.focus();
+  }
+});
+document.addEventListener('focusin', event => {
+  if (!accountMenu.contains(event.target) && event.target !== toolsToggle) closeAccountTools();
+});
+
+// Reuse the actual column names when a history table stacks on a phone.
+for (const table of document.querySelectorAll('main table')) {
+  const headers = table.tHead?.rows[0]?.cells;
+  const body = table.tBodies[0];
+  if (!headers || !body) continue;
+  const labelRows = () => {
+    for (const row of body.rows) {
+      for (const cell of row.cells) {
+        if (cell.colSpan === 1) cell.dataset.column = headers[cell.cellIndex]?.textContent || '';
+      }
+    }
+  };
+  labelRows();
+  new MutationObserver(labelRows).observe(body, {childList:true});
 }

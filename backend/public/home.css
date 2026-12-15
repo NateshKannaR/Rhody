@@ -27,3 +27,16 @@ nav{display:none}header{gap:14px;font-size:12px;padding:16px 5vw}strong{font-siz
 .hero{background:linear-gradient(0deg,#090c10 49%,transparent 75%),url(motorcycle.jpg) center -4vw / 100% auto no-repeat;padding:53vw 6vw 44px;min-height:auto}
 h1{font-size:18vw;margin:18px 0}h1 br{display:none}h1 em:before{content:" "}
 small{font-size:10px;letter-spacing:1px}.split{display:block}section{padding:36px 5vw}.actions{font-size:14px;gap:18px}p{font-size:16px}}
+/* Leave room for the account actions and replay controls on narrow screens. */
+header,.actions,footer{flex-wrap:wrap}
+main section,.split>*{min-width:0}
+header a,.actions a,footer a{display:inline-flex;align-items:center;min-height:44px}
+button,a{touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:2px solid var(--ice);outline-offset:4px}
+@media(max-width:480px){
+  header{gap:10px;padding:10px 4vw}
+  header strong{font-size:15px;letter-spacing:1px}
+  .actions{gap:14px}
+  .primary{padding:12px}
+  h2{font-size:32px}
+}

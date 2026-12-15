@@ -1098,10 +1098,10 @@ function fallbackBatteryUI() {
   const pStatus = document.getElementById('phoneBatteryStatus');
   const dashBatt = document.getElementById('dashBatteryVal');
   const dashStatus = document.getElementById('dashBatteryStatus');
-  if (pVal) pVal.textContent = 'Active';
-  if (pStatus) pStatus.textContent = 'Device Power Linked';
-  if (dashBatt) dashBatt.textContent = 'Active';
-  if (dashStatus) dashStatus.textContent = 'Nominal';
+  if (pVal) pVal.textContent = '—';
+  if (pStatus) pStatus.textContent = 'Battery unavailable';
+  if (dashBatt) dashBatt.textContent = '—';
+  if (dashStatus) dashStatus.textContent = 'Unavailable';
 }
 
 function updateRealGpsAccuracyUI(accuracyMeters) {
@@ -1114,7 +1114,7 @@ function updateRealGpsAccuracyUI(accuracyMeters) {
     accEl.textContent = `± ${rounded} m`;
     if (statusEl) {
       if (accuracyMeters < 5) {
-        statusEl.textContent = 'RTK Precision';
+        statusEl.textContent = 'Under 5 m';
         statusEl.className = 'text-[9px] text-emerald-400 font-normal';
       } else if (accuracyMeters < 15) {
         statusEl.textContent = 'High Precision';
@@ -1671,7 +1671,7 @@ function renderParentingView() {
   const motionStatus = document.getElementById('parentMotionStatus');
   const liveSpeed = document.getElementById('parentLiveSpeed');
 
-  if (linkDisplay) linkDisplay.value = liveUrl;
+  if (linkDisplay) linkDisplay.textContent = liveUrl ? 'Link enabled' : 'No active link';
   if (speedLimitDisplay) speedLimitDisplay.textContent = `${guardianParentConfig.speedLimitKmh} km/h`;
   if (guardianNameDisplay) guardianNameDisplay.textContent = guardianParentConfig.guardianName;
   if (guardianPhoneDisplay) guardianPhoneDisplay.textContent = guardianParentConfig.guardianPhone;
@@ -2741,7 +2741,7 @@ function applyTripToAnalysis(trip) {
       .then(fullTrip => {
         if (activeAnalysisTrip === trip && fullTrip.points?.length > 0) {
           processRealAnalysisPoints(fullTrip.points);
-        } else {
+        } else if (activeAnalysisTrip === trip && currentView === 'analysis') {
           showToast('No detailed GPS fixes recorded for this trip', 'info');
         }
       })

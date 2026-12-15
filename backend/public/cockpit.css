@@ -2,25 +2,12 @@
 html.light { --signal:#006c67; --line:#d7e2e7; --panel:white; --muted:#516577; }
 html.dark body {background:#080e11}
 body > .fixed.blur-\[140px\] {display:none}
-body > header {padding:0;max-width:none;background:var(--bg-header);border-bottom:1px solid var(--line)}
-body > header > div {
-  max-width:1440px;margin:auto;border:0;border-radius:0;box-shadow:none;
-  background:none;gap:12px;height:auto;min-height:68px;flex-wrap:wrap
-}
 header > div > button:first-child {font:italic 900 19px Arial;letter-spacing:.13em}
 .speedmark {color:var(--signal);letter-spacing:-.08em;margin-right:8px}
 #topNavTabs {border:0;background:none;gap:4px;flex-wrap:wrap}
 #topNavTabs button {border:0;box-shadow:none;font-size:14px;padding:10px 14px;color:var(--muted)}
 #topNavTabs button svg {color:inherit}
 #topNavTabs button:is(:hover,[aria-current]) {background:color-mix(in srgb,var(--signal) 12%,transparent);color:var(--signal)}
-@media(min-width:800px){
-  #topNavTabs:not(.hidden){display:flex}
-  #mobileBottomNav{display:none}
-}
-@media(min-width:800px) and (max-width:1199px){
-  #topNavTabs{order:3;width:100%;justify-content:center;border-top:1px solid var(--line);border-radius:0}
-  body > header > div{padding-top:10px;gap:6px}
-}
 main.flex-1 {max-width:1440px; padding-top:18px}
 main > div[id^=view] {margin-top:0!important}
 main .glass-panel {background:var(--panel);border-color:var(--line);box-shadow:none;backdrop-filter:none}
@@ -79,7 +66,6 @@ main .glass-panel button:hover {filter:brightness(1.12)}
   .rider-hero > .flex {max-width:100%}
   .ride-overview dl {grid-template-columns:1fr 1fr}
   .ride-overview dl .ride-stat {padding:12px 16px;border-top:1px solid var(--line)}
-  body > header > div {gap:4px;min-height:56px;padding:6px}
   header > div > button:first-child {font-size:14px}
   .rider-hero .ride-overview-actions button {font-size:13px;padding:10px}
   .activity-head {flex-wrap:wrap}
@@ -94,18 +80,207 @@ main .glass-panel button:hover {filter:brightness(1.12)}
 .section-jumps {display:flex;flex-wrap:wrap;gap:6px;margin-top:10px!important}
 .section-jumps button {font-size:13px;font-weight:600;border:1px solid var(--line);padding:8px 13px;border-radius:20px;background:var(--panel)}
 .section-jumps button:hover {border-color:var(--signal);color:var(--signal)}
-@media(min-width:1000px){
-  .page-title:has(+ .section-jumps) {display:inline-flex}
-  .section-jumps {float:right}
-  .section-jumps + * {clear:both}
-}
 @media(max-width:480px){
   main .glass-panel:not(.ride-overview) {padding:14px;overflow-wrap:anywhere}
-  #viewAnalysis .glass-panel .flex {flex-wrap:wrap}
   #viewAnalysis .glass-panel * {min-width:0}
   #viewAnalysis .glass-panel select {max-width:100%}
-  header > div > div:last-child {margin-inline:auto}
-  header > div > div:last-child > :is(button,a) {padding:7px}
-  header > div > div:last-child > * {margin-left:3px}
 }
 #analysisChartCanvas {max-width:100%}
+
+/* Keep navigation and content on the same column edges. */
+:root {--gutter:clamp(12px,3vw,36px);--pad:clamp(15px,2vw,26px);--gap:clamp(14px,1.6vw,22px)}
+.app-header {position:sticky;top:0;z-index:45;background:var(--bg-header);border-bottom:1px solid var(--line);backdrop-filter:blur(18px)}
+.app-bar,main.flex-1 {width:100%;max-width:1440px;margin-inline:auto;padding-inline:var(--gutter)}
+html .app-header .app-bar {display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:68px;background:transparent!important;box-shadow:none!important;position:relative}
+#topNavTabs:not(.hidden),#accountTools,#topNavTabs button {display:flex;align-items:center;gap:5px}
+#topNavTabs button {font-size:13px;padding:10px;min-height:42px;margin:0}
+#accountTools > :is(button,a),#btnLangSelect,#toolsToggle {display:flex;align-items:center;justify-content:center;min-height:40px;min-width:40px;border-radius:11px}
+#toolsToggle {border:1px solid var(--line);background:var(--panel);color:var(--text-primary);padding:0 12px;gap:8px;font-size:13px;font-weight:600}
+#accountTools button svg {flex-shrink:0}
+@media(min-width:1240px){#toolsToggle{display:none}}
+@media(max-width:1239px){
+  #accountTools {position:absolute;top:calc(100% + 6px);right:var(--gutter);width:min(360px,94vw);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px;border-radius:16px;border:1px solid var(--line);background:var(--panel);box-shadow:0 16px 46px #0003;max-height:75dvh;overflow:auto}
+  #toolsToggle[aria-expanded=false] + #accountTools {display:none}
+  #accountTools span.hidden:not(#navUserAvatarInit) {display:inline}
+  #accountTools > :is(button,a),#btnLangSelect {min-height:44px;width:100%;font-size:13px}
+  #btnThemeToggle:after {content:"Theme";margin-left:8px}
+  #accountTools [title="Reload telemetry records"]:after {content:"Refresh";margin-left:8px}
+  #langDropdownMenu {right:auto;left:0;position:relative;width:100%;max-height:165px;overflow:auto}
+}
+@media(min-width:800px){
+  #mobileBottomNav{display:none}
+  main.flex-1 {padding-block:var(--gap) 48px}
+}
+@media(max-width:799px){
+  #topNavTabs:not(.hidden){display:none}
+  html .app-header .app-bar {min-height:58px}
+  #mobileBottomNav:not(.hidden){display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:6px 5px max(6px,env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg-header)}
+  #mobileBottomNav button {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;color:var(--muted)}
+  #mobileBottomNav button svg {width:20px;height:20px;color:inherit}
+  #mobileBottomNav button span {margin:0;font-size:inherit}
+  #mobileBottomNav button[aria-current]{color:var(--signal);background:color-mix(in srgb,var(--signal) 12%,transparent)}
+  body:has(.app-header) {padding-bottom:0}
+  main.flex-1 {padding-block:14px calc(100px + env(safe-area-inset-bottom))}
+}
+.view-heading,.settings-actions,.bike-chooser,#groupRide form:not([hidden]),#addBike {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.view-heading .section-jumps {margin:0!important}
+.section-jumps {gap:8px}
+.section-jumps button {padding:10px 16px;min-height:40px;background:var(--panel);color:var(--text-primary)}
+#viewDashboard > .section-jumps {margin-top:var(--gap)!important}
+.section-jumps button:focus-visible,main .glass-panel[tabindex]:focus-visible {outline:2px solid var(--signal);outline-offset:3px}
+main [id^=view] > * + *,#viewSettings > form > * + * {margin-top:var(--gap)}
+main [id^=view] > .glass-panel:not(.ride-overview),#viewSettings form > .glass-panel {padding:var(--pad)}
+main .glass-panel :is(h2,h3,h4,p,label,button,output,summary),main .grid > * {overflow-wrap:anywhere}
+main .glass-panel :is(.grid,.flex) > :not(.shrink-0,svg) {min-width:0}
+main .glass-panel :is(h2,h3){font-family:inherit;font-size:clamp(16px,1.35vw,20px);letter-spacing:-.025em;line-height:1.3;text-transform:none}
+main .glass-panel h4 {font-size:14px;line-height:1.4;letter-spacing:0}
+main .glass-panel :is(p,.text-xs) {line-height:1.55}
+main .glass-panel :is(p.text-xs,p[class*="text-[1"],label.text-xs) {font-size:13px}
+main .glass-panel :is([class*="text-[9px]"],[class*="text-[10px]"]) {font-size:11px;letter-spacing:.025em}
+main .glass-panel button:not(.leaflet-control button,.group button,#activityBars button),main summary {min-height:36px;font-size:13px;cursor:pointer}
+main .glass-panel button:not(.group button) {box-shadow:none}
+main .glass-panel :is(.flex.justify-between,.flex:has(> h3),.flex:has(> h4)) {row-gap:10px}
+main .glass-panel :is(.flex:has(> h3),.flex:has(> h4),.flex:has(> h2)) {flex-wrap:wrap}
+main .glass-panel :is(input:not([type=checkbox],[type=range],[type=radio]),select,textarea),#fillDialog input:not([type=checkbox]) {
+  min-height:44px;min-width:0;max-width:100%;font-size:14px;border:1px solid var(--line);background:var(--bg-card-subtle);color:var(--text-primary);padding:10px 12px;border-radius:10px
+}
+main :is(input,textarea,select):focus-visible {outline:2px solid var(--signal);outline-offset:2px}
+main .glass-panel .overflow-x-auto {max-width:100%;overscroll-behavior-inline:contain}
+main table {min-width:580px;font-variant-numeric:tabular-nums}
+main table :is(th,td) {padding:12px 14px;vertical-align:middle}
+main table th {color:var(--muted);letter-spacing:.045em;font-size:11px;background:var(--bg-card-subtle)}
+main table td {font-size:13px}
+#rhodyToastContainer {max-width:calc(100vw - 32px);overflow-wrap:anywhere}
+
+/* Dashboard, telemetry and history */
+#modelStart {background:radial-gradient(ellipse at center,#183036,#080f15);gap:12px;justify-items:center}
+#modelStart button {border:1px solid #54eddb80;border-radius:12px;color:#7cfff0!important;background:#0d2628}
+#modelStart p {color:#ccdce1!important}
+#cockpit3dFrameWrapper:has(#modelStart:not(.hidden)) {height:clamp(200px,25vw,312px)}
+#cockpit3dFrameWrapper:fullscreen {height:100%}
+#viewDashboard :is(.flex:has(> #phoneBatteryStatus),.flex:has(> #dashGpsFixBadge)),
+#viewAnalysis .speed-legend {flex-wrap:wrap;gap:8px}
+#viewDashboard .flex:has(> #phoneBatteryStatus) > span,#viewAnalysis .speed-legend > div {margin:0;flex:none}
+#viewAnalysis .speed-legend {font-size:13px;font-family:inherit;flex-shrink:0}
+#viewAnalysis .speed-legend > div {padding:6px 10px;background:var(--bg-card-subtle);border-radius:10px}
+#viewAnalysis .glass-panel:has(#analysisTripSelect) {flex-wrap:wrap}
+#viewAnalysis .relative:has(> #analysisTripSelect) {flex:1 1 240px;min-width:0;max-width:100%}
+#viewAnalysis #analysisTripSelect {padding-right:34px}
+#viewAnalysis #rideReplay {background:var(--panel);color:var(--muted);border-color:var(--line);padding:var(--pad)}
+#viewAnalysis #rideReplay strong {color:var(--text-primary)}
+#viewTrips .sensor-grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap)}
+#viewTrips .sensor-grid > div {grid-column:auto;gap:12px}
+#viewTrips .sensor-grid h4 {text-transform:none}
+#viewTrips .recorder-head {display:grid;grid-template-columns:1.3fr 1fr auto;align-items:center}
+#viewTrips .recorder-head button {min-height:46px;border-radius:12px}
+#viewTrips .recorder-head > div:last-child {max-width:340px}
+#viewTrips :is(#tripsSpeedCanvas,#tripsGforceCanvas) {width:100%;height:auto}
+#viewTrips .dial-pair > div,#viewTrips .dial-pair .relative {max-width:100%}
+#viewTrips .dial-pair > div {width:100%}
+#viewTrips .dial-pair span {letter-spacing:.03em}
+#viewTrips .dial-pair .relative {height:auto}
+#viewTrips #liveElapsedTimer {font-size:clamp(18px,3.4vw,32px)}
+#viewAnalysis .glass-panel:has(> #copilotQuery) {display:grid;grid-template-columns:2fr 1fr;gap:12px;align-items:start}
+#viewAnalysis .glass-panel:has(> #copilotQuery) > * {margin:0;min-width:0}
+#viewAnalysis .glass-panel:has(> #copilotQuery) :is(h3,#comparison) {grid-column:1/-1}
+#copilotQuery {grid-template-columns:minmax(0,1fr) auto}
+#copilotQuery output:empty,#comparison:empty {display:none}
+
+/* Align labels, fields and actions across the garage and forms. */
+.settings-actions,.bike-chooser {font-size:14px;color:var(--muted);padding:16px;border-radius:14px;background:var(--bg-card-subtle);border:1px solid var(--line)}
+.settings-actions button,#viewSettings button[type=submit],#fillDialog button[name=save],#serviceSchedule button,#addBike button,#groupRide form button {
+  padding:10px 16px;border-radius:10px;font-weight:700;min-height:44px;background:var(--signal);color:var(--panel);box-shadow:none
+}
+#viewSettings form .grid {align-items:end}
+#viewSettings form .grid label {display:block;color:var(--muted);font-size:12px;letter-spacing:.04em;text-transform:none}
+#viewSettings form .grid > div:has(textarea) {align-self:start}
+#serviceSchedule {grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr));align-items:end}
+#serviceSchedule :is(output,p) {grid-column:1/-1}
+#serviceSchedule label,#groupRide form label,#fillDialog label:not(:has([type=checkbox])),.bike-chooser label {display:grid;gap:6px;font-size:13px;font-weight:600;min-width:0}
+.bike-chooser {align-items:end}
+.bike-chooser label,#groupRide form label {flex:1 1 200px}
+#groupRide form {align-items:end}
+#addBike {flex:2 1 340px}
+#addBike input {flex:1 1 160px}
+#groupRide form button:last-child {background:var(--bg-card-subtle);border:1px solid var(--line);color:var(--signal)}
+#fillDialog {width:min(430px,94vw);color:var(--text-primary);background:var(--panel);max-height:90dvh}
+#fillDialog::backdrop {background:#05121aaa;backdrop-filter:blur(4px)}
+#fillDialog input:not([type=checkbox]) {width:100%}
+:is(#serviceLogModal,#docVaultModal,#odoPromptModal,#youtubePlayerModal,#docViewerModal) {overflow:auto;overscroll-behavior:contain;padding:var(--gutter)}
+:is(#serviceLogModal,#docVaultModal,#odoPromptModal,#youtubePlayerModal,#docViewerModal) > div {min-width:0;margin-block:auto;padding:var(--pad)}
+:is(#serviceLogModal,#docVaultModal,#odoPromptModal) :is(input,select,textarea) {font-size:16px;max-width:100%;min-width:0}
+#viewParenting .sharing-actions {display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1 0 42%}
+#viewParenting .sharing-actions button {padding:10px;border-radius:10px;border:1px solid var(--line);justify-content:center}
+#viewParenting .sharing-actions button:not([onclick^=share]) {background:var(--bg-card-subtle)}
+#viewParentPortal .glass-panel {overflow-wrap:anywhere}
+#parentAuthorizedGrid {gap:var(--gap)}
+
+/* Preserve contrast for the two themes. */
+html.light main :is(.text-cyan-300,.text-cyan-400,.text-emerald-300,.text-emerald-400),html.light #accountTools .text-emerald-400 {color:#006b64}
+html.light main :is(.text-amber-300,.text-amber-400) {color:#884606}
+html.light main :is(.text-rose-300,.text-rose-400),html.light #accountTools .text-rose-400 {color:#aa2349}
+html.light main :is(.text-purple-300,.text-purple-400) {color:#7240a2}
+html.light main :is([class*="bg-black/40"],.bg-slate-800,#unconfiguredMachineNotice,#bikeUnconfiguredBanner,.viewer-shell) {background:#f1f6f8;border-color:var(--line)}
+html.light #rhodyToastContainer > div {color:#193543}
+html.light #viewDashboard .rider-hero #dashBio,html.light #viewDashboard .rider-hero #dashHandle {color:#d6e3ec!important}
+html.light #mobileBottomNav button[aria-current] {color:var(--signal)}
+@media(max-width:1099px){
+  #viewTrips .sensor-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #viewTrips .sensor-grid > div:last-child {grid-column:1/-1}
+  #viewTrips .recorder-head {grid-template-columns:1fr auto}
+  #viewTrips .recorder-head > div:first-child {grid-column:1/-1}
+  #viewAnalysis .glass-panel:has(> #copilotQuery) {grid-template-columns:1fr}
+  #viewAnalysis .flex:has(> .speed-legend),#viewDashboard .flex:has(> .battery-row) {flex-direction:column;align-items:flex-start}
+  #viewParenting .flex:has(> .sharing-actions) {flex-direction:column;align-items:stretch}
+  #viewParenting .sharing-actions {flex:auto}
+}
+@media(max-width:799px){
+  #viewTrips .sensor-grid,#viewTrips .recorder-head {grid-template-columns:minmax(0,1fr)}
+  #viewTrips .recorder-head > div:last-child {max-width:none}
+  #viewTrips .recorder-head button {flex:1 1 150px}
+  #viewAnalysis .glass-panel:has(#analysisTripSelect) > div:last-child {width:100%}
+  main .glass-panel .flex.justify-between.border-b {flex-wrap:wrap;gap:10px}
+  main .glass-panel :is(input:not([type=checkbox],[type=range],[type=radio]),select,textarea) {font-size:16px}
+  #viewDashboard :is(#bikeUnconfiguredBanner,#unconfiguredMachineNotice) {flex-direction:column;align-items:stretch}
+  #viewDashboard #unconfiguredMachineNotice > div:last-child {display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  #unconfiguredMachineNotice button {margin:0;padding:8px}
+  #viewDashboard :is(.flex:has(> #dashGpsFixBadge),.battery-row) {flex-wrap:wrap}
+  #viewDashboard .flex:has(> #dashGpsFixBadge) > span {margin:0}
+  #viewDashboard .viewer-shell {padding:10px}
+  #viewDashboard .viewer-shell .flex:has(> button) {flex-wrap:wrap;gap:6px}
+  .section-jumps {display:grid;grid-template-columns:repeat(3,1fr);width:100%;gap:6px}
+  .section-jumps:has(> :nth-child(4)) {grid-template-columns:repeat(2,1fr)}
+  .section-jumps button {padding:8px 5px;font-size:13px;border-radius:10px;min-height:44px}
+  #viewSettings form button[type=submit],.settings-actions button {width:100%;justify-content:center}
+}
+@media(max-width:520px){
+  #copilotQuery,#viewParenting .sharing-actions {grid-template-columns:minmax(0,1fr)}
+  #viewAnalysis .speed-legend {font-size:12px}
+  #viewAnalysis .glass-panel .flex:has(> #analysisTripTitle) {align-items:start}
+  #viewAnalysis h3.flex {flex-wrap:wrap;gap:8px}
+  #viewTrips .sensor-grid > div {padding:14px}
+  #viewTrips .sensor-grid .grid-cols-3 {grid-template-columns:1fr}
+  #viewDashboard .ride-stat {padding:12px}
+  #viewDashboard .ride-stat dt {min-height:2.9em}
+  #viewDashboard .ride-stat dd {font-size:22px}
+  #addBike button,#groupRide form button {flex:1 1 100%}
+  main .glass-panel .border-b > button {justify-content:center}
+}
+
+#viewAnalysis .export-controls {display:grid;grid-template-columns:minmax(145px,1fr) auto auto;gap:8px;align-items:stretch;flex:1 1 400px;max-width:520px}
+#viewAnalysis .export-controls button {justify-content:center;min-height:44px}
+@media(max-width:560px){
+  #viewAnalysis .export-controls {grid-template-columns:1fr 1fr}
+  #viewAnalysis .export-controls > div {grid-column:1/-1}
+}
+@media(max-width:700px){
+  main table {min-width:0;display:block}
+  main table thead {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  main table tbody {display:grid;gap:12px}
+  main table tbody tr {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--bg-card-subtle)}
+  main table tbody td {display:block;text-align:left;padding:0;white-space:normal;overflow-wrap:anywhere}
+  main table td::before {content:attr(data-column);display:block;font:500 12px/1.4 system-ui;color:var(--muted);margin-bottom:4px}
+  main table td[colspan],main table td:first-child:nth-last-child(odd) {grid-column:1/-1}
+  main table td:has(button)::before {display:none}
+  main table td button {width:100%}
+}
