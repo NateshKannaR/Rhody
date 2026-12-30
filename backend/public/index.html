@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="/utilities.css">
-  <link rel="stylesheet" href="/ride.css">
+  <link rel="stylesheet" href="/ride.css?v=3">
   <title>Rhody &mdash; Precision Motorsport Telemetry &amp; Guardian Safety</title>
 
   <!-- Modern Motorsport App Icons (Mobile & Web) -->
@@ -297,7 +297,7 @@
       background: linear-gradient(#03070b99, transparent 32%, #04090edb 72%, #04090e),
                   #101c2c url('/motorcycle.jpg') center 35% / cover;
     }
-    .auth-brand .auth-wordmark { font: italic 800 24px Arial, sans-serif; letter-spacing: .09em; }
+    .auth-brand .auth-wordmark { font-family: 'Space Grotesk', -apple-system, sans-serif; font-style: italic; font-weight: 700; font-size: 22px; letter-spacing: .12em; }
     .auth-wordmark i, .auth-display em, .demo-link { color: #63efff; }
     .auth-wordmark i { letter-spacing: -.08em; }
     .auth-brand-copy { margin-top: auto; padding-top: 6rem; }
@@ -363,7 +363,7 @@
       #mobileBottomNav button span { overflow-wrap: anywhere; line-height: 1.1; }
     }
   </style>
-  <link rel="stylesheet" href="/cockpit.css?v=2">
+  <link rel="stylesheet" href="/cockpit.css?v=3">
 </head>
 <body class="min-h-screen flex flex-col bg-[#07090E] text-slate-100 selection:bg-cyan-500 selection:text-black pb-20 md:pb-0 relative overflow-x-hidden">
 
@@ -399,6 +399,7 @@
         </button>
 
         <button id="navTabAnalysis" onclick="switchMainView('analysis')" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white hover:bg-white/[0.04] transition flex items-center space-x-2">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 5-7"/></svg>
           <span data-i18n="nav_analysis">Analysis</span>
         </button>
 
@@ -410,11 +411,11 @@
           </svg>
           <span data-i18n="nav_specs">Specs &amp; Vault</span>
         </button>
-        <button id="navTabParenting" onclick="switchMainView('parenting')"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 4 6v6c0 4 4 7 8 9 4-2 8-5 8-9V6Z"/><path d="m8 12 3 3 5-6"/></svg><span>Guardian</span></button>
+        <button id="navTabParenting" onclick="switchMainView('parenting')"><svg aria-hidden="true" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4 4 7 8 9 4-2 8-5 8-9V6Z"/><path d="m8 12 3 3 5-6"/></svg><span>Guardian</span></button>
       </nav>
 
       <!-- Right Header Actions (Language, Theme, Calibration, HUD, App, Profile, Logout) -->
-      <button id="toolsToggle" aria-expanded="false" aria-controls="accountTools">Account &amp; tools <span aria-hidden="true">⌄</span></button>
+      <button id="toolsToggle" aria-expanded="false" aria-controls="accountTools">Account &amp; tools <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
       <div id="accountTools">
         <!-- Multi-Language Selector Dropdown -->
         <div class="relative" id="langSelectorWrapper">

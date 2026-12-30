@@ -1,26 +1,167 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RHODY 2.0 · Motorcycle intelligence</title>
-<script>if(localStorage.getItem('rhody_auth_token')) location.replace('/index.html')</script>
-<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/home.css"><link rel="stylesheet" href="/ride.css">
-</head><body>
-<header><strong><i>///</i> RHODY</strong><nav><a href="#replay">Time Machine</a><a href="#garage">Garage</a><a href="#guardian">Guardian</a></nav>
-<a href="/index.html">Sign in</a><a class="outline" href="/index.html?register">Create account</a></header>
-<main><section class="hero">
-<div><small>RHODY 2.0 &nbsp; / &nbsp; MOTORCYCLE INTELLIGENCE</small>
-<h1>Read the<br><em>ride.</em></h1>
-<p>Replay the bends, track every service and share your route with people you trust.</p>
-<div class="actions"><a class="primary" href="#replay">Try the demo &nbsp; ↓</a><a href="/download">Android app ↗</a></div></div>
-</section>
-<section id="replay"><small>01 &nbsp; / &nbsp; GUEST DEMO · SIMULATED DATA</small>
-<h2>Time Machine</h2><div id="rideReplay"></div></section>
-<div class="split"><section id="garage"><small>02 &nbsp; / &nbsp; GARAGE</small><h2>Inspect the bike</h2>
-<p>Rotate and zoom a reference motorcycle. Your service history and fuel ledger live in your account.</p>
-<button id="loadBike">Load 3D viewer ↗</button>
-</section><section id="guardian"><small>03 &nbsp; / &nbsp; GUARDIAN DEMO</small><h2>Share on your terms</h2>
-<p>Try a simulated check-in. No location is collected or shared here. A missing update cannot establish rider safety.</p>
-<button id="checkIn">Simulate check-in</button><p role="status" id="checkState">Sharing off</p>
-</section></div></main>
-<footer><span>RHODY &nbsp; / &nbsp; 2.0</span><a href="https://github.com/NateshKannaR/Rhody">GitHub ↗</a></footer>
-<script src="/ride.js"></script><script src="/demo.js"></script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RHODY 2.0 · Motorcycle Telemetry &amp; Intelligence</title>
+  <meta name="description" content="Replay rides with GPS and motion telemetry, manage motorcycle maintenance and fuel records, and share live updates with people you trust.">
+  <meta name="theme-color" content="#070c10">
+  <script>if (localStorage.getItem('rhody_auth_token')) location.replace('/index.html');</script>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/rhody_app_icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/home.css?v=3">
+  <link rel="stylesheet" href="/ride.css?v=3">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="Rhody home">
+        <span class="speedmark" aria-hidden="true">///</span>
+        <span>RHODY</span>
+      </a>
+      <nav class="site-nav" aria-label="Sections">
+        <a href="#replay">Time Machine</a>
+        <a href="#garage">Garage</a>
+        <a href="#guardian">Guardian</a>
+      </nav>
+      <div class="header-actions">
+        <a class="ghost-link" href="/index.html">Sign in</a>
+        <a class="outline" href="/index.html?register">Create account</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-label="Overview">
+      <div class="hero-content">
+        <div class="eyebrow">
+          <span class="eyebrow-dot" aria-hidden="true"></span>
+          <span>RHODY 2.0</span>
+          <span class="eyebrow-sep" aria-hidden="true">/</span>
+          <span>MOTORCYCLE INTELLIGENCE</span>
+        </div>
+        <h1>Read the<br><em>ride.</em></h1>
+        <p class="hero-lead">Replay the bends, track every service and share your route with people you trust.</p>
+        <div class="actions">
+          <a class="primary" href="#replay">
+            <span>Try the demo</span>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+          </a>
+          <a class="secondary-cta" href="/download">
+            <span>Android app</span>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+          </a>
+        </div>
+        <dl class="hero-meta" aria-label="Platform capabilities">
+          <div>
+            <dt>Recording</dt>
+            <dd>GPS &amp; phone motion</dd>
+          </div>
+          <div>
+            <dt>Garage</dt>
+            <dd>Service &amp; fuel ledger</dd>
+          </div>
+          <div>
+            <dt>Privacy</dt>
+            <dd>Consent-based sharing</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="section capabilities" aria-label="Core workflows">
+      <div class="cap-grid">
+        <article class="cap-card">
+          <div class="cap-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>
+          </div>
+          <h3>Precision Replay</h3>
+          <p>Scrub every second of a ride with variable playback speed, speed-change markers, and exportable text reports.</p>
+        </article>
+        <article class="cap-card">
+          <div class="cap-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          </div>
+          <h3>Owner Ledger</h3>
+          <p>Isolate motorcycles, log manual-sourced service intervals, track full-to-full fuel economy, and keep document renewal dates handy.</p>
+        </article>
+        <article class="cap-card">
+          <div class="cap-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4 4 7 8 9 4-2 8-5 8-9V6Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
+          </div>
+          <h3>Guardian &amp; Groups</h3>
+          <p>Approve or revoke every guardian request explicitly. Generate one-hour live links or coordinate six-hour ride groups.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="replay" class="section">
+      <div class="section-head">
+        <small>01 &nbsp;/&nbsp; GUEST DEMO · SIMULATED DATA</small>
+        <h2>Time Machine</h2>
+        <p class="section-sub">Generated sample trace running locally in your browser. Nothing is stored or synced to an account.</p>
+      </div>
+      <div id="rideReplay"></div>
+    </section>
+
+    <section class="section split-section" aria-label="Garage and Guardian demos">
+      <div class="split">
+        <article id="garage" class="feature-card">
+          <div class="card-head">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m21.12 6.4-6.05-4.06a2 2 0 0 0-2.17-.05L2.9 8.4A2 2 0 0 0 2 10.06v5.88a2 2 0 0 0 .88 1.66l6.05 4.06a2 2 0 0 0 2.17.05l9.98-6.11A2 2 0 0 0 22 13.94V8.06a2 2 0 0 0-.88-1.66Z"/><path d="m10 22v-8L2 8.5"/><path d="m22 8.5-10 5.5"/></svg>
+            </div>
+            <small>02 &nbsp;/&nbsp; GARAGE</small>
+          </div>
+          <h2>Inspect the bike</h2>
+          <p>Rotate and zoom a reference motorcycle. Your service history and fuel ledger live in your account.</p>
+          <div class="viewer-slot">
+            <button id="loadBike" type="button">
+              <span>Load 3D viewer</span>
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+            </button>
+          </div>
+        </article>
+
+        <article id="guardian" class="feature-card">
+          <div class="card-head">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4 4 7 8 9 4-2 8-5 8-9V6Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
+            </div>
+            <small>03 &nbsp;/&nbsp; GUARDIAN DEMO</small>
+          </div>
+          <h2>Share on your terms</h2>
+          <p>Try a simulated check-in. No location is collected or shared here. A missing update cannot establish rider safety.</p>
+          <div class="guardian-controls">
+            <button id="checkIn" type="button">Simulate check-in</button>
+            <div class="status-pill">
+              <span class="status-dot" aria-hidden="true"></span>
+              <p role="status" id="checkState">Sharing off</p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="speedmark" aria-hidden="true">///</span>
+        <span>RHODY &nbsp;/&nbsp; 2.0</span>
+      </div>
+      <p class="footer-note">Development milestone · No safety certification · Always call local emergency services when needed.</p>
+      <a class="footer-link" href="https://github.com/NateshKannaR/Rhody" target="_blank" rel="noopener noreferrer">
+        <span>GitHub</span>
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+      </a>
+    </div>
+  </footer>
+
+  <script src="/ride.js?v=3"></script>
+  <script src="/demo.js?v=3"></script>
+</body>
+</html>

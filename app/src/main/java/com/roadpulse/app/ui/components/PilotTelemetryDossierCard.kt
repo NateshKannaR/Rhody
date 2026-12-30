@@ -105,13 +105,24 @@ fun PilotTelemetryDossierCard(
                 Spacer(modifier = Modifier.width(12.dp))
 
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(
-                        text = "Rider profile",
-                        color = HyperCyan,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.sp
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(width = 10.dp, height = 2.dp)
+                                .background(HyperCyan, RoundedCornerShape(1.dp))
+                        )
+                        Text(
+                            text = "RIDER PROFILE",
+                            color = HyperCyan,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 1.2.sp,
+                            fontFamily = FontFamily.Monospace
+                        )
+                    }
 
                     Row(
                         verticalAlignment = Alignment.CenterVertically,

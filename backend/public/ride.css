@@ -1,10 +1,179 @@
-#rideReplay{background:#10161c;border:1px solid #293541;border-radius:14px;padding:clamp(12px,2vw,32px);color:#bfced7;font:14px/1.6 system-ui}
-#rideReplay .trace{display:grid;grid-template-columns:2fr 1fr;gap:24px;align-items:center}
-#rideReplay svg{width:100%;background:radial-gradient(#344452 1px,transparent 1px) 0 0/16px 16px}
-#rideReplay output{white-space:pre-line;display:block;font:13px/1.8 monospace}
-#rideReplay strong{font:bold clamp(24px,3vw,52px) system-ui;color:white;letter-spacing:-.04em}
-#rideReplay .timeline,#rideReplay .events{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
-#rideReplay button,#rideReplay select{font:600 14px system-ui;color:#65efff;background:#17252d;border:1px solid #3b5561;border-radius:6px;padding:10px;cursor:pointer}
-#rideReplay input{flex:1;min-width:60px;accent-color:#65efff}
-#rideReplay summary{cursor:pointer}
-@media(max-width:700px){#rideReplay .trace{display:block}#rideReplay input{order:-1;flex-basis:100%}}
+#rideReplay {
+  background: var(--panel, #0d151a);
+  border: 1px solid var(--line, #1f2d36);
+  border-radius: 18px;
+  padding: clamp(16px, 2.5vw, 30px);
+  color: var(--ink-secondary, #b1c0ca);
+  font: 14px/1.6 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+#rideReplay .trace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(240px, 1fr);
+  gap: 24px;
+  align-items: stretch;
+}
+
+#rideReplay svg {
+  width: 100%;
+  height: auto;
+  min-height: 190px;
+  border-radius: 14px;
+  border: 1px solid var(--line, #1f2d36);
+  background:
+    radial-gradient(circle at 50% 50%, rgba(84, 237, 219, 0.05), transparent 65%),
+    radial-gradient(rgba(125, 160, 178, 0.22) 1px, transparent 1px) 0 0 / 18px 18px,
+    #081015;
+  display: block;
+}
+
+#rideReplay .readout {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  border: 1px solid var(--line, #1f2d36);
+  background: var(--bg-card-subtle, #081015);
+}
+
+#rideReplay strong {
+  font: 700 clamp(32px, 3.6vw, 56px)/1.02 'JetBrains Mono', 'Space Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary, #f4f8fb);
+  letter-spacing: -0.045em;
+  display: block;
+}
+
+#rideReplay output {
+  white-space: pre-line;
+  display: block;
+  font: 500 12.5px/1.9 'JetBrains Mono', 'Space Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-secondary, #9eb4c2);
+}
+
+#rideReplay .timeline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 18px 0 14px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line, #1f2d36);
+  background: var(--bg-card-subtle, #081015);
+}
+
+#rideReplay .events {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 12px 0 0;
+}
+
+#rideReplay button,
+#rideReplay select {
+  font: 600 13px 'Space Grotesk', system-ui, sans-serif;
+  color: var(--signal, #54eddb);
+  background: rgba(84, 237, 219, 0.08);
+  border: 1px solid rgba(84, 237, 219, 0.28);
+  border-radius: 9px;
+  padding: 9px 14px;
+  min-height: 40px;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+#rideReplay button:hover,
+#rideReplay select:hover {
+  background: rgba(84, 237, 219, 0.16);
+  border-color: var(--signal, #54eddb);
+}
+
+#rideReplay .timeline > button:first-child {
+  background: var(--signal, #54eddb);
+  color: #031518;
+  border-color: transparent;
+  font-weight: 700;
+  min-width: 78px;
+}
+
+#rideReplay .timeline > button:first-child:hover {
+  background: #84f7e8;
+}
+
+#rideReplay select option {
+  background: #0d151a;
+  color: #f2f6f9;
+}
+
+#rideReplay input[type="range"] {
+  flex: 1;
+  min-width: 100px;
+  height: 6px;
+  accent-color: var(--signal, #54eddb);
+  cursor: pointer;
+}
+
+#rideReplay details {
+  border-top: 1px solid var(--line, #1f2d36);
+  padding-top: 12px;
+}
+
+#rideReplay summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary, #e4edf2);
+  padding: 6px 2px;
+  user-select: none;
+}
+
+#rideReplay summary:hover {
+  color: var(--signal, #54eddb);
+}
+
+#rideReplay details p {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--ink-secondary, #9eb4c2);
+  max-width: 72ch;
+}
+
+html.light #rideReplay svg {
+  background:
+    radial-gradient(rgba(15, 23, 42, 0.12) 1px, transparent 1px) 0 0 / 18px 18px,
+    #f1f5f9;
+}
+
+html.light #rideReplay select option {
+  background: #ffffff;
+  color: #0f172a;
+}
+
+html.light #rideReplay button,
+html.light #rideReplay select {
+  color: #006c67;
+  background: rgba(0, 108, 103, 0.08);
+  border-color: rgba(0, 108, 103, 0.25);
+}
+
+html.light #rideReplay .timeline > button:first-child {
+  background: #006c67;
+  color: #ffffff;
+  border-color: transparent;
+}
+
+@media (max-width: 760px) {
+  #rideReplay .trace {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  #rideReplay input[type="range"] {
+    order: -1;
+    flex-basis: 100%;
+  }
+}

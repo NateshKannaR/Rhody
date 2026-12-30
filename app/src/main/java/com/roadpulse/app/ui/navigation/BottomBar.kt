@@ -126,7 +126,7 @@ fun BottomBar(
                     selectedTextColor = TextPrimary,
                     unselectedIconColor = TextSecondary,
                     unselectedTextColor = TextSecondary,
-                    indicatorColor = ObsidianGlass
+                    indicatorColor = HyperCyan.copy(alpha = 0.14f)
                 )
             )
         }

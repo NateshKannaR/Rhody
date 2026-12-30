@@ -27,15 +27,19 @@ function mountReplay(points, demo = false) {
   }
   root.innerHTML = `
     <div class="trace"><svg viewBox="0 0 600 210" aria-label="GPS route, north up">
-      <polyline fill="none" stroke="#65efff" stroke-width="3"/><circle r="7" fill="white" stroke="#1195bb" stroke-width="3"/>
-    </svg><div><strong></strong><output></output></div></div>
+      <polyline class="route-glow" fill="none" stroke="rgba(84,237,219,0.22)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+      <polyline class="route-line" fill="none" stroke="#54eddb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle class="route-start" r="4.5" fill="#10b981"/>
+      <circle class="route-end" r="4.5" fill="#f59e0b"/>
+      <circle class="route-marker" r="7" fill="white" stroke="#0891b2" stroke-width="3"/>
+    </svg><div class="readout"><strong></strong><output></output></div></div>
     <div class="timeline"><button>Play</button><input type="range" min="0" step="100" value="0" aria-label="Elapsed time">
     <select aria-label="Playback speed"><option value=".5">½×</option><option selected value="1">1×</option><option value="4">4×</option><option value="16">16×</option></select>
     <button class="report">Report ↓</button></div>
     <details><summary>Copilot · ride summary</summary><p></p><div class="events"></div></details>`;
   const get = selector => root.querySelector(selector);
   const start = rows[0].time, duration = rows.at(-1).time - start;
-  const slider = get('input'), button = get('button'), marker = get('circle');
+  const slider = get('input'), button = get('button'), marker = get('.route-marker');
   slider.max = duration;
   slider.step = 1;
   let north = -90, south = 90, west = 180, east = -180;
@@ -48,8 +52,20 @@ function mountReplay(points, demo = false) {
   const scale = Math.min(550 / Math.max(.000001,(east-west)*cos),170 / Math.max(.000001,north-south));
   const x = r => 300 + (r.lng-(east+west)/2)*scale*cos;
   const y = r => 105 - (r.lat-(north+south)/2)*scale;
-  get('polyline').setAttribute('points',rows.filter(valid).filter((_,i) => i % Math.ceil(rows.length/4000) === 0)
-    .map(r => x(r)+','+y(r)).join(' '));
+  const validRows = rows.filter(valid);
+  const pathPts = validRows.filter((_,i) => i % Math.ceil(Math.max(1, validRows.length)/4000) === 0)
+    .map(r => x(r)+','+y(r)).join(' ');
+  get('.route-glow').setAttribute('points', pathPts);
+  get('.route-line').setAttribute('points', pathPts);
+  if (validRows.length) {
+    get('.route-start').setAttribute('cx', x(validRows[0]));
+    get('.route-start').setAttribute('cy', y(validRows[0]));
+    get('.route-end').setAttribute('cx', x(validRows.at(-1)));
+    get('.route-end').setAttribute('cy', y(validRows.at(-1)));
+  } else {
+    get('.route-start').style.display = 'none';
+    get('.route-end').style.display = 'none';
+  }
   const fmt = (n, unit) => Number.isFinite(n) ? n.toFixed(1) + unit : '—';
   function show(ms) {
     slider.value = ms;

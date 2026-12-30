@@ -16,8 +16,13 @@ let stale;
 document.querySelector('#checkIn').onclick = function() {
   clearTimeout(stale);
   const output = document.querySelector('#checkState');
+  const pill = output.closest('.status-pill');
   const on = this.textContent === 'Simulate check-in';
   output.textContent = on ? 'Demo • moving · updated just now' : 'Sharing off';
+  if (pill) pill.dataset.active = String(on);
   this.textContent = on ? 'Revoke demo access' : 'Simulate check-in';
-  if (on) stale = setTimeout(() => output.textContent = 'Demo • offline · last update over 30 seconds ago', 30000);
+  if (on) stale = setTimeout(() => {
+    output.textContent = 'Demo • offline · last update over 30 seconds ago';
+    if (pill) pill.dataset.active = 'false';
+  }, 30000);
 };
