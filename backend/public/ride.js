@@ -27,8 +27,8 @@ function mountReplay(points, demo = false) {
   }
   root.innerHTML = `
     <div class="trace"><svg viewBox="0 0 600 210" aria-label="GPS route, north up">
-      <polyline class="route-glow" fill="none" stroke="rgba(84,237,219,0.22)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-      <polyline class="route-line" fill="none" stroke="#54eddb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <polyline class="route-glow" fill="none" stroke="rgba(56,214,199,0.14)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <polyline class="route-line" fill="none" stroke="#38d6c7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
       <circle class="route-start" r="4.5" fill="#10b981"/>
       <circle class="route-end" r="4.5" fill="#f59e0b"/>
       <circle class="route-marker" r="7" fill="white" stroke="#0891b2" stroke-width="3"/>

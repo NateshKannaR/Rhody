@@ -171,38 +171,36 @@ fun AnalyticsScreen(
         ) {
             Column {
                 Text(
-                    text = "TRIP ANALYSIS",
-                    color = HyperCyan,
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Black,
-                    letterSpacing = 1.5.sp
+                    text = "Trip analysis",
+                    color = TextPrimary,
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = (-0.3).sp
                 )
                 Text(
-                    text = if (isLiveActive) "LIVE TELEMETRY SPEED ZONES" else "HISTORICAL TRIP COMPLETION LOG",
+                    text = if (isLiveActive) "Live telemetry speed zones" else "Historical ride review",
                     color = if (isLiveActive) RacingRed else TextSecondary,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 0.8.sp
+                    fontSize = 12.5.sp,
+                    fontWeight = FontWeight.Normal
                 )
             }
 
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(20.dp))
+                    .clip(RoundedCornerShape(8.dp))
                     .background(ObsidianSurface)
                     .border(
                         1.dp,
-                        if (isLiveActive) RacingRed.copy(alpha = 0.6f) else CardBorder,
-                        RoundedCornerShape(20.dp)
+                        if (isLiveActive) RacingRed.copy(alpha = 0.5f) else CardBorder,
+                        RoundedCornerShape(8.dp)
                     )
                     .padding(horizontal = 10.dp, vertical = 5.dp)
             ) {
                 Text(
-                    text = if (isLiveActive) "● LIVE SESSION" else "LOGGED RIDE",
+                    text = if (isLiveActive) "Live session" else "Recorded",
                     color = if (isLiveActive) RacingRed else OptimalGreen,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Black,
-                    letterSpacing = 0.8.sp
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold
                 )
             }
         }
@@ -273,9 +271,9 @@ fun AnalyticsScreen(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(20.dp))
+                .clip(RoundedCornerShape(14.dp))
                 .background(MidnightCard)
-                .border(1.dp, CardBorder, RoundedCornerShape(20.dp))
+                .border(1.dp, CardBorder, RoundedCornerShape(14.dp))
                 .padding(16.dp)
         ) {
             Row(
@@ -284,17 +282,16 @@ fun AnalyticsScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "SPEED & PACE DISTRIBUTION",
+                    text = "Speed distribution",
                     color = TextPrimary,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Black,
-                    letterSpacing = 1.sp
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    text = "${displayPoints.size} GPS FIXES",
-                    color = HyperCyan,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold,
+                    text = "${displayPoints.size} GPS fixes",
+                    color = TextSecondary,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Medium,
                     fontFamily = FontFamily.Monospace
                 )
             }

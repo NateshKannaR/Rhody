@@ -95,18 +95,17 @@ fun HistoryScreen(
         ) {
             Column {
                 Text(
-                    text = "TRIP ARCHIVE",
-                    color = NeonCyan,
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Black,
-                    letterSpacing = 2.sp
+                    text = "Trip history",
+                    color = TextPrimary,
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = (-0.3).sp
                 )
                 Text(
-                    text = "RECORDED TELEMETRY & SESSIONS",
+                    text = "Recorded rides and telemetry logs",
                     color = TextSecondary,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 1.sp
+                    fontSize = 12.5.sp,
+                    fontWeight = FontWeight.Normal
                 )
             }
 
@@ -149,10 +148,9 @@ fun HistoryScreen(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = "SYNC ALL",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Black,
-                            letterSpacing = 1.sp
+                            text = "Sync all",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold
                         )
                     }
                 }
@@ -288,9 +286,9 @@ private fun TripItemCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(14.dp))
             .background(MidnightCard)
-            .border(1.dp, CardBorder, RoundedCornerShape(18.dp))
+            .border(1.dp, CardBorder, RoundedCornerShape(14.dp))
             .clickable(onClick = onClick)
             .padding(16.dp)
     ) {
@@ -361,36 +359,36 @@ private fun TripItemCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 MetricSnippet(
-                    label = "DISTANCE",
+                    label = "Distance",
                     value = String.format(Locale.US, "%.2f", trip.totalDistanceKm),
-                    unit = "KM",
-                    color = NeonCyan,
+                    unit = "km",
+                    color = TextPrimary,
                     modifier = Modifier.weight(1f)
                 )
                 MetricSnippet(
-                    label = "TIME",
+                    label = "Duration",
                     value = TripCalculator.formatDuration(trip.movingDurationMs),
                     unit = "",
-                    color = SportAmber,
+                    color = TextPrimary,
                     modifier = Modifier.weight(1.1f)
                 )
                 MetricSnippet(
-                    label = "PEAK SPEED",
+                    label = "Peak",
                     value = "${trip.maxSpeedKmh.roundToInt()}",
-                    unit = "KM/H",
-                    color = RacingRed,
+                    unit = "km/h",
+                    color = TextPrimary,
                     modifier = Modifier.weight(1.1f)
                 )
                 MetricSnippet(
-                    label = "AVG SPEED",
+                    label = "Average",
                     value = "${trip.avgMovingSpeedKmh.roundToInt()}",
-                    unit = "KM/H",
-                    color = ElectricBlue,
+                    unit = "km/h",
+                    color = TextPrimary,
                     modifier = Modifier.weight(1.1f)
                 )
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             // Footer link
             Row(
@@ -399,11 +397,10 @@ private fun TripItemCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "VIEW TELEMETRY & MAP",
+                    text = "View telemetry & map",
                     color = NeonCyan,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Black,
-                    letterSpacing = 1.sp
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold
                 )
                 Spacer(modifier = Modifier.width(4.dp))
                 Icon(

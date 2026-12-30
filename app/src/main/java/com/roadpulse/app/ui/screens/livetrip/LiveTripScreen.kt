@@ -235,19 +235,19 @@ fun LiveTripScreen(
                 Row(verticalAlignment = Alignment.Bottom) {
                     Text(
                         text = "${metrics.currentSpeedKmh.roundToInt()}",
-                        color = HyperCyan,
-                        fontSize = 48.sp,
-                        fontWeight = FontWeight.Black,
+                        color = TextPrimary,
+                        fontSize = 52.sp,
+                        fontWeight = FontWeight.Bold,
                         fontFamily = FontFamily.Monospace,
                         letterSpacing = (-2).sp
                     )
                     Spacer(modifier = Modifier.width(6.dp))
-                    Column(modifier = Modifier.padding(bottom = 6.dp)) {
+                    Column(modifier = Modifier.padding(bottom = 8.dp)) {
                         Text(
-                            text = "KM/H",
-                            color = TextPrimary,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Black,
+                            text = "km/h",
+                            color = TextSecondary,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Medium,
                             letterSpacing = 1.sp
                         )
                         Text(
