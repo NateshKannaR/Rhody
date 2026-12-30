@@ -83,7 +83,7 @@ fun GForceMeter(
                     text = "G-FORCE RADAR",
                     color = TextSecondary,
                     fontSize = 11.sp,
-                    fontWeight = FontWeight.Black,
+                    fontWeight = FontWeight.Bold,
                     letterSpacing = 1.sp
                 )
             }
@@ -99,7 +99,7 @@ fun GForceMeter(
                     text = "PEAK ${String.format(Locale.US, "%.2f", gForce.maxG)}G",
                     color = RacingRed,
                     fontSize = 10.sp,
-                    fontWeight = FontWeight.Black
+                    fontWeight = FontWeight.Bold
                 )
             }
         }
@@ -124,7 +124,7 @@ fun GForceMeter(
                     text = "${if (animLat >= 0) "▶" else "◀"} ${String.format(Locale.US, "%.2f", abs(animLat))}G",
                     color = if (abs(animLat) > 0.8f) RacingRed else NeonCyan,
                     fontSize = 14.sp,
-                    fontWeight = FontWeight.Black
+                    fontWeight = FontWeight.Bold
                 )
             }
 
@@ -170,7 +170,7 @@ fun GForceMeter(
                     text = "${if (animLong >= 0) "▲" else "▼"} ${String.format(Locale.US, "%.2f", abs(animLong))}G",
                     color = if (animLong < -0.6f) RacingRed else ElectricBlue,
                     fontSize = 14.sp,
-                    fontWeight = FontWeight.Black
+                    fontWeight = FontWeight.Bold
                 )
             }
         }

@@ -15,7 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -25,7 +25,6 @@ import com.roadpulse.app.ui.theme.MidnightCard
 import com.roadpulse.app.ui.theme.RacingRed
 import com.roadpulse.app.ui.theme.SportAmber
 import com.roadpulse.app.ui.theme.SuccessGreen
-import com.roadpulse.app.ui.theme.TextMuted
 import com.roadpulse.app.ui.theme.TextPrimary
 
 @Composable
@@ -35,19 +34,20 @@ fun GpsStatusBadge(
     modifier: Modifier = Modifier
 ) {
     val (dotColor, text) = when (gpsStatus) {
-        GpsStatus.ACCURATE -> SuccessGreen to "3D FIX ±${accuracyMeters.toInt()}m"
-        GpsStatus.POOR_ACCURACY -> SportAmber to "2D FIX ±${accuracyMeters.toInt()}m"
-        GpsStatus.SEARCHING -> SportAmber to "SYNCING GPS"
-        GpsStatus.GPS_DISABLED -> RacingRed to "GPS OFF"
-        GpsStatus.NO_PERMISSION -> RacingRed to "NO PERMISSION"
+        GpsStatus.ACCURATE -> SuccessGreen to "3D fix ±${accuracyMeters.toInt()}m"
+        GpsStatus.POOR_ACCURACY -> SportAmber to "2D fix ±${accuracyMeters.toInt()}m"
+        GpsStatus.SEARCHING -> SportAmber to "Searching"
+        GpsStatus.GPS_DISABLED -> RacingRed to "GPS off"
+        GpsStatus.NO_PERMISSION -> RacingRed to "No permission"
     }
 
+    val shape = RoundedCornerShape(999.dp)
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(8.dp))
+            .clip(shape)
             .background(MidnightCard)
-            .border(1.dp, CardBorder, RoundedCornerShape(8.dp))
-            .padding(horizontal = 8.dp, vertical = 4.dp),
+            .border(1.dp, CardBorder, shape)
+            .padding(horizontal = 10.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
@@ -60,9 +60,9 @@ fun GpsStatusBadge(
         Text(
             text = text,
             color = TextPrimary,
-            fontSize = 9.5.sp,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = 0.5.sp
+            fontSize = 10.5.sp,
+            fontWeight = FontWeight.Medium,
+            fontFamily = FontFamily.Monospace
         )
     }
 }

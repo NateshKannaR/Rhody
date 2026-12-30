@@ -64,9 +64,9 @@ fun ServiceHistoryCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(14.dp))
             .background(MidnightCard)
-            .border(1.dp, CardBorder, RoundedCornerShape(20.dp))
+            .border(1.dp, CardBorder, RoundedCornerShape(14.dp))
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
@@ -76,35 +76,34 @@ fun ServiceHistoryCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
                 Box(
                     modifier = Modifier
-                        .size(32.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(HyperCyan.copy(alpha = 0.15f))
-                        .border(1.dp, HyperCyan.copy(alpha = 0.35f), RoundedCornerShape(8.dp)),
+                        .size(34.dp)
+                        .clip(RoundedCornerShape(9.dp))
+                        .background(CarbonDark)
+                        .border(1.dp, CardBorder, RoundedCornerShape(9.dp)),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Default.Receipt,
                         contentDescription = "Service Ledger",
                         tint = HyperCyan,
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(17.dp)
                     )
                 }
                 Spacer(modifier = Modifier.width(10.dp))
                 Column {
                     Text(
-                        text = "SERVICE HISTORY & WORKSHOP INVOICES",
-                        color = Color.White,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Black,
-                        letterSpacing = 0.8.sp
+                        text = "Service history",
+                        color = TextPrimary,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.SemiBold
                     )
                     Text(
-                        text = "Complete historical maintenance ledger recorded for your machine",
+                        text = "Maintenance invoices for this bike",
                         color = TextSecondary,
-                        fontSize = 9.sp
+                        fontSize = 12.sp
                     )
                 }
             }
@@ -112,15 +111,15 @@ fun ServiceHistoryCard(
             Button(
                 onClick = onAddRecordClick,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = HyperCyan.copy(alpha = 0.18f),
-                    contentColor = HyperCyan
+                    containerColor = CarbonDark,
+                    contentColor = TextPrimary
                 ),
-                border = androidx.compose.foundation.BorderStroke(1.dp, HyperCyan.copy(alpha = 0.4f)),
+                border = androidx.compose.foundation.BorderStroke(1.dp, CardBorder),
                 shape = RoundedCornerShape(8.dp),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                modifier = Modifier.height(30.dp)
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                modifier = Modifier.height(34.dp)
             ) {
-                Text("+ Add Record", fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                Text("Add record", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             }
         }
 
@@ -191,7 +190,7 @@ private fun ServiceRecordRow(
                     text = "₹${record.cost}",
                     color = OptimalGreen,
                     fontSize = 13.sp,
-                    fontWeight = FontWeight.Black,
+                    fontWeight = FontWeight.Bold,
                     fontFamily = FontFamily.Monospace
                 )
             }
@@ -233,7 +232,7 @@ fun AddServiceRecordDialog(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Icon(Icons.Default.Build, contentDescription = null, tint = HyperCyan, modifier = Modifier.size(20.dp))
-                Text("ADD WORKSHOP INVOICE", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Black)
+                Text("ADD WORKSHOP INVOICE", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
             }
         },
         text = {

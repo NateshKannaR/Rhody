@@ -2,47 +2,47 @@ package com.roadpulse.app.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Executive Telemetry Obsidian Backgrounds & Panels
-val CarbonDark = Color(0xFF090A0F)
-val MidnightCard = Color(0xFF11141D)
-val CardSurfaceLight = Color(0xFF171B26)
-val ObsidianBase = Color(0xFF090A0F)
-val ObsidianGlass = Color(0xFF11141D)
-val ObsidianSurface = Color(0xFF161A24)
-val CardBorder = Color(0xFF1E2433) // Precision hairline slate border
-val CardBorderGlow = Color(0xFF263045) // Subtle refined highlight border
-val GlassBorderSubtle = Color(0xFF171C28)
+// Matte Obsidian Surface Hierarchy (1:1 synced with Rhody Web 2.0)
+val CarbonDark = Color(0xFF090B0F)
+val MidnightCard = Color(0xFF10141B)
+val CardSurfaceLight = Color(0xFF161B24)
+val ObsidianBase = Color(0xFF090B0F)
+val ObsidianGlass = Color(0xFF10141B)
+val ObsidianSurface = Color(0xFF161B24)
+val CardBorder = Color(0xFF1E2530) // Crisp hairline border
+val CardBorderGlow = Color(0xFF2C3544) // Hover / emphasized border
+val GlassBorderSubtle = Color(0xFF181E27)
 
-// Executive Precision Telemetry Accents
-val NeonCyan = Color(0xFF00E5FF) // Precision Cyan
-val HyperCyan = Color(0xFF38BDF8) // Automotive Ice Azure
-val ElectricBlue = Color(0xFF38BDF8) // Precision Azure
-val CobaltBlue = Color(0xFF2563EB) // Electric Cobalt
-val SportAmber = Color(0xFFF59E0B) // Apex Warm Amber
-val RacingRed = Color(0xFFF43F5E) // Precision Rose Crimson
+// Restrained Telemetry Accents (single primary accent + semantic states)
+val NeonCyan = Color(0xFF38D6C7) // Primary Rhody accent
+val HyperCyan = Color(0xFF38D6C7) // Primary Rhody accent
+val ElectricBlue = Color(0xFF64E3D7) // Soft highlight
+val CobaltBlue = Color(0xFF2563EB)
+val SportAmber = Color(0xFFE5A00D) // Caution / staging
+val RacingRed = Color(0xFFEF4444) // Live / destructive / alert
 val LaserCrimson = Color(0xFFEF4444)
-val SuccessGreen = Color(0xFF10B981) // Precision Emerald Green
+val SuccessGreen = Color(0xFF10B981) // Active / locked / approved
 val OptimalGreen = Color(0xFF10B981)
-val CobaltPrimary = Color(0xFF38BDF8)
+val CobaltPrimary = Color(0xFF38D6C7)
 val EmeraldSafety = Color(0xFF10B981)
 
-// Typography Palette
-val TextPrimary = Color(0xFFF8FAFC)
-val TextSecondary = Color(0xFF94A3B8)
-val TextMuted = Color(0xFF64748B)
+// Typography Hierarchy
+val TextPrimary = Color(0xFFF3F5F8)
+val TextSecondary = Color(0xFF9EAAB8)
+val TextMuted = Color(0xFF6B7888)
 
-// Status & Special Highlights
-val GlowCyan = Color(0x3300F0FF)
-val GlowRed = Color(0x33FF3366)
-val BezelTrack = Color(0xFF131824)
+// Subtle Tints
+val GlowCyan = Color(0x1F38D6C7)
+val GlowRed = Color(0x1FEF4444)
+val BezelTrack = Color(0xFF141A22)
 
-// LiveSpeedTracker Light Theme Palette
-val LightCanvas = Color(0xFFF4F6F9)
+// Light Theme Palette
+val LightCanvas = Color(0xFFF6F8FA)
 val LightSurface = Color(0xFFFFFFFF)
-val LightSurfaceElevated = Color(0xFFF8FAFC)
-val LightBorder = Color(0xFFE2E8F0)
+val LightSurfaceElevated = Color(0xFFF0F4F8)
+val LightBorder = Color(0xFFD9E2EC)
 val LightTextPrimary = Color(0xFF0F172A)
 val LightTextSecondary = Color(0xFF475569)
 val LightTextMuted = Color(0xFF64748B)
-val LightAccentBlue = Color(0xFF0284C7)
+val LightAccentBlue = Color(0xFF006C67)
 val LightEmerald = Color(0xFF059669)

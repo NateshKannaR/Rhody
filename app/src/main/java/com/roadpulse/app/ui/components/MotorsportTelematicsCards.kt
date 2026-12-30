@@ -63,9 +63,9 @@ fun MotoGpApexTelematicsCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(14.dp))
             .background(MidnightCard)
-            .border(1.dp, guardianPurple.copy(alpha = 0.35f), RoundedCornerShape(20.dp))
+            .border(1.dp, guardianPurple.copy(alpha = 0.35f), RoundedCornerShape(14.dp))
             .padding(16.dp)
     ) {
         Row(
@@ -87,7 +87,7 @@ fun MotoGpApexTelematicsCard(
                         text = "MOTOGP AI APEX TELEMATICS",
                         color = Color.White,
                         fontSize = 12.sp,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         letterSpacing = 0.8.sp
                     )
                     Text(
@@ -108,7 +108,7 @@ fun MotoGpApexTelematicsCard(
                     text = scoreTier,
                     color = Color(0xFFD8B4FE),
                     fontSize = 9.sp,
-                    fontWeight = FontWeight.Black
+                    fontWeight = FontWeight.Bold
                 )
             }
         }
@@ -177,7 +177,7 @@ fun MotoGpApexTelematicsCard(
         ) {
             Icon(imageVector = Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(14.dp))
             Spacer(modifier = Modifier.width(6.dp))
-            Text("ANALYZE LATEST CORNER PULL", fontSize = 10.sp, fontWeight = FontWeight.Black)
+            Text("ANALYZE LATEST CORNER PULL", fontSize = 10.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -200,7 +200,7 @@ fun ApexSectorCell(
     ) {
         Text(text = label, color = TextMuted, fontSize = 8.sp, fontWeight = FontWeight.Bold)
         Spacer(modifier = Modifier.height(2.dp))
-        Text(text = value, color = accentColor, fontSize = 13.sp, fontWeight = FontWeight.Black, fontFamily = FontFamily.Monospace)
+        Text(text = value, color = accentColor, fontSize = 13.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
         Spacer(modifier = Modifier.height(2.dp))
         Text(text = sub, color = TextSecondary, fontSize = 8.sp)
     }
@@ -219,9 +219,9 @@ fun GpsElevationCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(14.dp))
             .background(MidnightCard)
-            .border(1.dp, HyperCyan.copy(alpha = 0.35f), RoundedCornerShape(20.dp))
+            .border(1.dp, HyperCyan.copy(alpha = 0.35f), RoundedCornerShape(14.dp))
             .padding(16.dp)
     ) {
         Row(
@@ -243,7 +243,7 @@ fun GpsElevationCard(
                         text = "GPS ELEVATION & CLIMB PROFILE",
                         color = Color.White,
                         fontSize = 12.sp,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         letterSpacing = 0.8.sp
                     )
                     Text(
@@ -264,7 +264,7 @@ fun GpsElevationCard(
                     text = gradeText,
                     color = gradeColor,
                     fontSize = 9.sp,
-                    fontWeight = FontWeight.Black
+                    fontWeight = FontWeight.Bold
                 )
             }
         }
@@ -283,7 +283,7 @@ fun GpsElevationCard(
                         text = "${currentAltM.toInt()}",
                         color = HyperCyan,
                         fontSize = 28.sp,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         fontFamily = FontFamily.Monospace
                     )
                     Text(text = "m ASL", color = TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 4.dp))
@@ -330,7 +330,7 @@ fun GpsElevationCard(
             border = androidx.compose.foundation.BorderStroke(1.dp, HyperCyan.copy(alpha = 0.4f)),
             shape = RoundedCornerShape(10.dp)
         ) {
-            Text("CALIBRATE GPS ALTIMETER (3D SATELLITE SYNC)", fontSize = 10.sp, fontWeight = FontWeight.Black)
+            Text("CALIBRATE GPS ALTIMETER (3D SATELLITE SYNC)", fontSize = 10.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -348,9 +348,9 @@ fun CrosswindRadarCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(14.dp))
             .background(MidnightCard)
-            .border(1.dp, SportAmber.copy(alpha = 0.35f), RoundedCornerShape(20.dp))
+            .border(1.dp, SportAmber.copy(alpha = 0.35f), RoundedCornerShape(14.dp))
             .padding(16.dp)
     ) {
         Row(
@@ -372,7 +372,7 @@ fun CrosswindRadarCard(
                         text = "CROSSWIND VECTOR RADAR",
                         color = Color.White,
                         fontSize = 12.sp,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         letterSpacing = 0.8.sp
                     )
                     Text(
@@ -393,7 +393,7 @@ fun CrosswindRadarCard(
                     text = riskText,
                     color = riskColor,
                     fontSize = 9.sp,
-                    fontWeight = FontWeight.Black
+                    fontWeight = FontWeight.Bold
                 )
             }
         }
@@ -427,7 +427,7 @@ fun CrosswindRadarCard(
             ) {
                 Column {
                     Text(text = "RELATIVE WIND VELOCITY", color = TextMuted, fontSize = 8.sp, fontWeight = FontWeight.Bold)
-                    Text(text = windSpeed, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Black, fontFamily = FontFamily.Monospace)
+                    Text(text = windSpeed, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
                 }
                 Column {
                     Text(text = "COUNTER-STEER RECOMMENDATION", color = TextMuted, fontSize = 8.sp, fontWeight = FontWeight.Bold)
@@ -450,7 +450,7 @@ fun CrosswindRadarCard(
         ) {
             Column {
                 Text(text = "AERODYNAMIC DRAG PENALTY", color = TextMuted, fontSize = 8.sp, fontWeight = FontWeight.Bold)
-                Text(text = dragPenalty, color = LaserCrimson, fontSize = 11.sp, fontWeight = FontWeight.Black, fontFamily = FontFamily.Monospace)
+                Text(text = dragPenalty, color = LaserCrimson, fontSize = 11.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
             }
 
             Button(
@@ -464,7 +464,7 @@ fun CrosswindRadarCard(
             ) {
                 Icon(imageVector = Icons.Default.Warning, contentDescription = null, modifier = Modifier.size(12.dp))
                 Spacer(modifier = Modifier.width(4.dp))
-                Text("TEST CRASH BOX", fontSize = 9.sp, fontWeight = FontWeight.Black)
+                Text("TEST CRASH BOX", fontSize = 9.sp, fontWeight = FontWeight.Bold)
             }
         }
     }

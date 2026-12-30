@@ -2,12 +2,10 @@ package com.roadpulse.app.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -20,17 +18,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.roadpulse.app.ui.theme.CardBorder
-import com.roadpulse.app.ui.theme.ElectricBlue
+import com.roadpulse.app.ui.theme.HyperCyan
 import com.roadpulse.app.ui.theme.MidnightCard
 import com.roadpulse.app.ui.theme.TextMuted
 import com.roadpulse.app.ui.theme.TextPrimary
 import com.roadpulse.app.ui.theme.TextSecondary
-
-import androidx.compose.ui.graphics.Brush
 
 @Composable
 fun StatCard(
@@ -38,72 +35,58 @@ fun StatCard(
     value: String,
     unit: String = "",
     icon: ImageVector? = null,
-    accentColor: Color = ElectricBlue,
+    accentColor: Color = HyperCyan,
     modifier: Modifier = Modifier
 ) {
-    Box(
+    val shape = RoundedCornerShape(14.dp)
+    Column(
         modifier = modifier
-            .clip(RoundedCornerShape(18.dp))
+            .clip(shape)
             .background(MidnightCard)
-            .border(
-                width = 1.dp,
-                brush = Brush.linearGradient(
-                    listOf(
-                        accentColor.copy(alpha = 0.40f),
-                        CardBorder.copy(alpha = 0.15f),
-                        Color.Transparent
-                    )
-                ),
-                shape = RoundedCornerShape(18.dp)
-            )
-            .padding(horizontal = 16.dp, vertical = 14.dp)
+            .border(1.dp, CardBorder, shape)
+            .padding(horizontal = 14.dp, vertical = 13.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Column {
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                if (icon != null) {
-                    ModernIconBadge(
-                        icon = icon,
-                        size = 30.dp,
-                        iconSize = 16.dp,
-                        accentColor = accentColor,
-                        shape = BadgeShape.Squircle
-                    )
-                    Spacer(modifier = Modifier.width(10.dp))
-                }
-                Text(
-                    text = label.uppercase(),
-                    color = TextSecondary,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 0.8.sp
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(7.dp)
+        ) {
+            if (icon != null) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = accentColor,
+                    modifier = Modifier.size(15.dp)
                 )
             }
+            Text(
+                text = label.lowercase().replaceFirstChar { it.uppercase() },
+                color = TextSecondary,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1
+            )
+        }
 
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Row(
-                verticalAlignment = Alignment.Bottom
-            ) {
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text(
+                text = value,
+                color = TextPrimary,
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold,
+                fontFamily = FontFamily.Monospace,
+                letterSpacing = (-0.5).sp,
+                maxLines = 1
+            )
+            if (unit.isNotEmpty()) {
+                Spacer(modifier = Modifier.width(4.dp))
                 Text(
-                    text = value,
-                    color = TextPrimary,
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Black,
-                    letterSpacing = (-0.5).sp
+                    text = unit.lowercase(),
+                    color = TextMuted,
+                    fontSize = 11.5.sp,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.padding(bottom = 2.dp)
                 )
-                if (unit.isNotEmpty()) {
-                    Spacer(modifier = Modifier.width(5.dp))
-                    Text(
-                        text = unit,
-                        color = accentColor,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 0.5.sp,
-                        modifier = Modifier.padding(bottom = 3.dp)
-                    )
-                }
             }
         }
     }

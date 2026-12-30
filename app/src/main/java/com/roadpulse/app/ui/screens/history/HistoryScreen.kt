@@ -189,9 +189,9 @@ fun HistoryScreen(
                     Box(
                         modifier = Modifier
                             .size(72.dp)
-                            .clip(RoundedCornerShape(20.dp))
+                            .clip(RoundedCornerShape(14.dp))
                             .background(MidnightCard)
-                            .border(1.dp, CardBorder, RoundedCornerShape(20.dp)),
+                            .border(1.dp, CardBorder, RoundedCornerShape(14.dp)),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
@@ -434,7 +434,7 @@ private fun MetricSnippet(
                 text = label,
                 color = TextMuted,
                 fontSize = 8.sp,
-                fontWeight = FontWeight.Black,
+                fontWeight = FontWeight.Bold,
                 letterSpacing = 0.5.sp
             )
             Spacer(modifier = Modifier.height(2.dp))
@@ -443,7 +443,7 @@ private fun MetricSnippet(
                     text = value,
                     color = color,
                     fontSize = 13.sp,
-                    fontWeight = FontWeight.Black,
+                    fontWeight = FontWeight.Bold,
                     fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace
                 )
                 if (unit.isNotEmpty()) {

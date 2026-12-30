@@ -570,7 +570,7 @@ fun DashboardHudMirrorDialog(
                         text = "OLED OPTICAL HUD REFLECT",
                         color = HyperCyan,
                         fontSize = 12.sp,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         letterSpacing = 1.5.sp
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -602,7 +602,7 @@ fun DashboardHudMirrorDialog(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text("ACCELERATION / BRAKING G-VECTOR", fontSize = 9.sp, color = TextMuted, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-                        Text(String.format(Locale.US, "%+.2f G", liveGForce.longitudinalG), fontSize = 10.sp, color = HyperCyan, fontWeight = FontWeight.Black)
+                        Text(String.format(Locale.US, "%+.2f G", liveGForce.longitudinalG), fontSize = 10.sp, color = HyperCyan, fontWeight = FontWeight.Bold)
                     }
                     Row(
                         modifier = Modifier
@@ -646,14 +646,14 @@ fun DashboardHudMirrorDialog(
                                 text = "LATERAL",
                                 color = TextMuted,
                                 fontSize = 8.sp,
-                                fontWeight = FontWeight.Black,
+                                fontWeight = FontWeight.Bold,
                                 letterSpacing = 1.sp
                             )
                             Text(
                                 text = String.format(Locale.US, "%.2f", liveGForce.lateralG),
                                 color = Color.White,
                                 fontSize = 28.sp,
-                                fontWeight = FontWeight.Black
+                                fontWeight = FontWeight.Bold
                             )
                             Text(
                                 text = "G-FORCE",
@@ -670,7 +670,7 @@ fun DashboardHudMirrorDialog(
                             text = "${metrics.currentSpeedKmh.toInt()}",
                             color = HyperCyan,
                             fontSize = 96.sp,
-                            fontWeight = FontWeight.Black,
+                            fontWeight = FontWeight.Bold,
                             letterSpacing = (-2).sp
                         )
                         Text(
@@ -728,7 +728,7 @@ fun DashboardLogoutDialog(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null, tint = RacingRed, modifier = Modifier.size(20.dp))
-                Text("LOG OUT OF RHODY", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Black)
+                Text("LOG OUT OF RHODY", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
             }
         },
         text = {
@@ -769,7 +769,7 @@ fun DashboardCrashTestDialog(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Icon(Icons.Default.Warning, contentDescription = null, tint = RacingRed)
-                Text("CRASH SIMULATION", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Black)
+                Text("CRASH SIMULATION", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
             }
         },
         text = {
@@ -840,7 +840,7 @@ fun DashboardBikeRegisterDialog(
                     text = "REGISTER MOTORCYCLE",
                     color = Color.White,
                     fontSize = 14.sp,
-                    fontWeight = FontWeight.Black,
+                    fontWeight = FontWeight.Bold,
                     letterSpacing = 1.sp
                 )
             }
@@ -864,7 +864,7 @@ fun DashboardBikeRegisterDialog(
                         text = "FILTER BY MOTORCYCLE BRAND:",
                         color = HyperCyan,
                         fontSize = 9.sp,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         fontFamily = FontFamily.Monospace
                     )
                     Row(
@@ -887,7 +887,7 @@ fun DashboardBikeRegisterDialog(
                                     text = brand,
                                     color = if (isSelected) CarbonDark else TextSecondary,
                                     fontSize = 9.sp,
-                                    fontWeight = FontWeight.Black
+                                    fontWeight = FontWeight.Bold
                                 )
                             }
                         }
@@ -921,7 +921,7 @@ fun DashboardBikeRegisterDialog(
                         text = "AVAILABLE PRESETS (${filteredBikes.size} BIKES):",
                         color = OptimalGreen,
                         fontSize = 9.sp,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         fontFamily = FontFamily.Monospace
                     )
                     Row(
@@ -1038,7 +1038,7 @@ fun DashboardBikeRegisterDialog(
                 colors = ButtonDefaults.buttonColors(containerColor = HyperCyan, contentColor = CarbonDark),
                 shape = RoundedCornerShape(10.dp)
             ) {
-                Text("SAVE MACHINE", fontWeight = FontWeight.Black, fontSize = 11.sp)
+                Text("SAVE MACHINE", fontWeight = FontWeight.Bold, fontSize = 11.sp)
             }
         },
         dismissButton = {
@@ -1086,7 +1086,7 @@ fun DashboardDocUploadDialog(
                 text = "UPLOAD STATUTORY DOCUMENT",
                 color = Color.White,
                 fontSize = 13.sp,
-                fontWeight = FontWeight.Black,
+                fontWeight = FontWeight.Bold,
                 letterSpacing = 1.sp
             )
         },
@@ -1151,7 +1151,7 @@ fun DashboardDocUploadDialog(
                 colors = ButtonDefaults.buttonColors(containerColor = HyperCyan, contentColor = CarbonDark),
                 shape = RoundedCornerShape(10.dp)
             ) {
-                Text("SAVE TO VAULT", fontWeight = FontWeight.Black, fontSize = 11.sp)
+                Text("SAVE TO VAULT", fontWeight = FontWeight.Bold, fontSize = 11.sp)
             }
         },
         dismissButton = {
@@ -1311,7 +1311,7 @@ fun Bike3dSketchfabViewer(
                 text = displayName.uppercase(Locale.ROOT),
                 color = HyperCyan,
                 fontSize = 9.5.sp,
-                fontWeight = FontWeight.Black,
+                fontWeight = FontWeight.Bold,
                 fontFamily = FontFamily.Monospace
             )
             Text(
@@ -1381,14 +1381,14 @@ fun BikeVitalMiniPill(
                     text = title,
                     color = TextMuted,
                     fontSize = 9.sp,
-                    fontWeight = FontWeight.Black,
+                    fontWeight = FontWeight.Bold,
                     letterSpacing = 0.5.sp
                 )
                 Text(
                     text = status,
                     color = accentColor,
                     fontSize = 8.sp,
-                    fontWeight = FontWeight.Black,
+                    fontWeight = FontWeight.Bold,
                     letterSpacing = 0.5.sp
                 )
             }
@@ -1398,7 +1398,7 @@ fun BikeVitalMiniPill(
                     text = value,
                     color = TextPrimary,
                     fontSize = 14.sp,
-                    fontWeight = FontWeight.Black,
+                    fontWeight = FontWeight.Bold,
                     fontFamily = FontFamily.Monospace
                 )
                 if (unit.isNotEmpty()) {
@@ -1434,7 +1434,7 @@ fun SpecCell(
                 text = label,
                 color = TextMuted,
                 fontSize = 8.sp,
-                fontWeight = FontWeight.Black,
+                fontWeight = FontWeight.Bold,
                 letterSpacing = 0.5.sp
             )
             Spacer(modifier = Modifier.height(2.dp))
@@ -1475,7 +1475,7 @@ fun LegalDocCard(
                 text = title,
                 color = TextMuted,
                 fontSize = 8.sp,
-                fontWeight = FontWeight.Black,
+                fontWeight = FontWeight.Bold,
                 letterSpacing = 0.5.sp
             )
             Spacer(modifier = Modifier.height(2.dp))
@@ -1491,7 +1491,7 @@ fun LegalDocCard(
                 text = status,
                 color = color,
                 fontSize = 9.sp,
-                fontWeight = FontWeight.Black
+                fontWeight = FontWeight.Bold
             )
         }
     }
@@ -1741,7 +1741,7 @@ fun DocVaultRow(
             Text(
                 text = if (isUploaded) "RE-UPLOAD" else "ATTACH FILE",
                 fontSize = 9.sp,
-                fontWeight = FontWeight.Black
+                fontWeight = FontWeight.Bold
             )
         }
     }
@@ -1816,7 +1816,7 @@ fun DashboardBikeStatusSection(
                         text = if (isMachineConfigured && bikeModel.isNotBlank()) bikeModel.uppercase() else "NO MOTORCYCLE LINKED",
                         color = TextPrimary,
                         fontSize = 15.sp,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         letterSpacing = 0.8.sp,
                         maxLines = 1
                     )
@@ -1851,7 +1851,7 @@ fun DashboardBikeStatusSection(
                     text = if (isMachineConfigured) "SWITCH" else "REGISTER",
                     color = HyperCyan,
                     fontSize = 10.sp,
-                    fontWeight = FontWeight.Black,
+                    fontWeight = FontWeight.Bold,
                     letterSpacing = 0.5.sp
                 )
             }
@@ -1900,7 +1900,7 @@ fun DashboardBikeStatusSection(
                     Text(
                         text = "NO MOTORCYCLE LINKED",
                         fontSize = 11.5.sp,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         letterSpacing = 0.8.sp,
                         color = TextPrimary
                     )
@@ -1925,7 +1925,7 @@ fun DashboardBikeStatusSection(
                         Text(
                             text = "+ CONFIGURE MACHINE",
                             fontSize = 9.5.sp,
-                            fontWeight = FontWeight.Black,
+                            fontWeight = FontWeight.Bold,
                             letterSpacing = 0.6.sp,
                             color = HyperCyan
                         )
@@ -2014,7 +2014,7 @@ fun DashboardCockpitLauncherHeroCard(
     val isRideActive = metrics.tripStatus == TripStatus.RECORDING ||
         metrics.tripStatus == TripStatus.PAUSED
     val accent = if (isRideActive) RacingRed else NeonCyan
-    val shape = RoundedCornerShape(24.dp)
+    val shape = RoundedCornerShape(14.dp)
 
     Column(
         modifier = modifier
@@ -2093,9 +2093,9 @@ fun DashboardRecentRidesCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(14.dp))
             .background(MidnightCard)
-            .border(1.dp, CardBorder, RoundedCornerShape(20.dp))
+            .border(1.dp, CardBorder, RoundedCornerShape(14.dp))
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -2127,7 +2127,7 @@ fun DashboardRecentRidesCard(
                         text = "RECENT RIDE SESSIONS",
                         color = Color.White,
                         fontSize = 11.sp,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         letterSpacing = 0.8.sp
                     )
                     Text(
@@ -2300,7 +2300,7 @@ fun DashboardMotorcycleManagementSection(
                     text = "MOTORCYCLE WHOLE MANAGEMENT",
                     color = TextPrimary,
                     fontSize = 14.sp,
-                    fontWeight = FontWeight.Black,
+                    fontWeight = FontWeight.Bold,
                     letterSpacing = 1.sp
                 )
                 Text(
@@ -2322,7 +2322,7 @@ fun DashboardMotorcycleManagementSection(
                     text = "${if (isMachineConfigured) bikeOdo else "0"} KM",
                     color = HyperCyan,
                     fontSize = 10.sp,
-                    fontWeight = FontWeight.Black,
+                    fontWeight = FontWeight.Bold,
                     fontFamily = FontFamily.Monospace
                 )
             }
@@ -2349,7 +2349,7 @@ fun DashboardMotorcycleManagementSection(
                         text = if (isMachineConfigured && bikeModel.isNotBlank()) "${bikeModel.uppercase()} SPEC MATRIX" else "UNREGISTERED MACHINE SPEC MATRIX",
                         color = TextSecondary,
                         fontSize = 10.sp,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         letterSpacing = 0.8.sp
                     )
                     Text(
@@ -2378,7 +2378,7 @@ fun DashboardMotorcycleManagementSection(
             text = "LEGAL COMPLIANCE & ROADSIDE RSA",
             color = TextSecondary,
             fontSize = 11.sp,
-            fontWeight = FontWeight.Black,
+            fontWeight = FontWeight.Bold,
             letterSpacing = 0.8.sp
         )
 
@@ -2447,7 +2447,7 @@ fun DashboardMotorcycleManagementSection(
                     text = "CALL",
                     color = OptimalGreen,
                     fontSize = 11.sp,
-                    fontWeight = FontWeight.Black
+                    fontWeight = FontWeight.Bold
                 )
             }
         }
@@ -2480,7 +2480,7 @@ fun DashboardGuardianSafetySection(
                     text = "EMERGENCY SOS & LIVE BEACON",
                     color = TextPrimary,
                     fontSize = 14.sp,
-                    fontWeight = FontWeight.Black,
+                    fontWeight = FontWeight.Bold,
                     letterSpacing = 1.sp
                 )
                 Text(
@@ -2502,7 +2502,7 @@ fun DashboardGuardianSafetySection(
                     text = "BEACON ACTIVE",
                     color = OptimalGreen,
                     fontSize = 9.sp,
-                    fontWeight = FontWeight.Black
+                    fontWeight = FontWeight.Bold
                 )
             }
         }
@@ -2560,7 +2560,7 @@ fun DashboardGuardianSafetySection(
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("SOS", fontWeight = FontWeight.Black, fontSize = 11.sp)
+                        Text("SOS", fontWeight = FontWeight.Bold, fontSize = 11.sp)
                     }
                 }
 
@@ -2596,7 +2596,7 @@ fun DashboardGuardianSafetySection(
                             text = "95 km/h MAX",
                             color = SportAmber,
                             fontSize = 11.sp,
-                            fontWeight = FontWeight.Black,
+                            fontWeight = FontWeight.Bold,
                             fontFamily = FontFamily.Monospace
                         )
                     }
@@ -2629,7 +2629,7 @@ fun DashboardGuardianSafetySection(
                     Text(
                         text = "SHARE LIVE BEACON VIA WHATSAPP",
                         fontSize = 11.sp,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         letterSpacing = 0.5.sp
                     )
                 }

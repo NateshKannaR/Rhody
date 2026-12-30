@@ -244,7 +244,7 @@ fun AnalyticsScreen(
                                 text = "Ride #${trip.id}",
                                 color = if (isSelected) CarbonDark else HyperCyan,
                                 fontSize = 11.sp,
-                                fontWeight = FontWeight.Black
+                                fontWeight = FontWeight.Bold
                             )
                             Text(
                                 text = dateFormatted,
@@ -378,9 +378,9 @@ fun AnalyticsScreen(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(20.dp))
+                .clip(RoundedCornerShape(14.dp))
                 .background(MidnightCard)
-                .border(1.dp, CardBorder, RoundedCornerShape(20.dp))
+                .border(1.dp, CardBorder, RoundedCornerShape(14.dp))
                 .padding(16.dp)
         ) {
             Row(
@@ -400,7 +400,7 @@ fun AnalyticsScreen(
                         text = "COMPLETION OVERVIEW",
                         color = TextPrimary,
                         fontSize = 12.sp,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         letterSpacing = 1.sp
                     )
                 }
@@ -409,7 +409,7 @@ fun AnalyticsScreen(
                     text = if (isLiveActive) "IN PROGRESS" else "TRIP COMPLETED",
                     color = if (isLiveActive) SportAmber else OptimalGreen,
                     fontSize = 10.sp,
-                    fontWeight = FontWeight.Black,
+                    fontWeight = FontWeight.Bold,
                     fontFamily = FontFamily.Monospace
                 )
             }
@@ -469,9 +469,9 @@ fun AnalyticsScreen(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(20.dp))
+                .clip(RoundedCornerShape(14.dp))
                 .background(MidnightCard)
-                .border(1.dp, CardBorder, RoundedCornerShape(20.dp))
+                .border(1.dp, CardBorder, RoundedCornerShape(14.dp))
                 .padding(16.dp)
         ) {
             Row(
@@ -491,7 +491,7 @@ fun AnalyticsScreen(
                         text = "SPRINT BENCHMARKS",
                         color = TextPrimary,
                         fontSize = 12.sp,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         letterSpacing = 1.sp
                     )
                 }
@@ -584,7 +584,7 @@ fun AnalyticsScreen(
                 ) {
                     Icon(imageVector = Icons.Default.FileDownload, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("EXPORT CSV", fontWeight = FontWeight.Black, fontSize = 11.sp)
+                    Text("EXPORT CSV", fontWeight = FontWeight.Bold, fontSize = 11.sp)
                 }
             }
         }
@@ -613,7 +613,7 @@ private fun ZoneMetricPill(
                 text = name,
                 color = TextMuted,
                 fontSize = 8.sp,
-                fontWeight = FontWeight.Black,
+                fontWeight = FontWeight.Bold,
                 letterSpacing = 0.5.sp
             )
             Text(
@@ -627,7 +627,7 @@ private fun ZoneMetricPill(
                 text = "$pct%",
                 color = color,
                 fontSize = 15.sp,
-                fontWeight = FontWeight.Black,
+                fontWeight = FontWeight.Bold,
                 fontFamily = FontFamily.Monospace
             )
         }

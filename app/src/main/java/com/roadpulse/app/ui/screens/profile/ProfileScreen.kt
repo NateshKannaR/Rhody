@@ -167,18 +167,17 @@ fun ProfileScreen(
         ) {
             Column {
                 Text(
-                    text = "SETTINGS & PROFILE",
-                    color = HyperCyan,
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Black,
-                    letterSpacing = 1.5.sp
+                    text = "Settings",
+                    color = TextPrimary,
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = (-0.3).sp
                 )
                 Text(
-                    text = if (authState.isLoggedIn) "RHODY CLOUD SYNCHRONIZED" else "OFFLINE / LOCAL STORAGE MODE",
+                    text = if (authState.isLoggedIn) "Cloud synced" else "Offline local mode",
                     color = if (authState.isLoggedIn) OptimalGreen else TextSecondary,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 0.8.sp
+                    fontSize = 12.5.sp,
+                    fontWeight = FontWeight.Normal
                 )
             }
         }
@@ -200,50 +199,41 @@ fun ProfileScreen(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(22.dp))
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(MidnightCard, ObsidianGlass)
-                    )
-                )
-                .border(1.dp, CardBorderGlow, RoundedCornerShape(22.dp))
-                .padding(18.dp),
+                .clip(RoundedCornerShape(14.dp))
+                .background(MidnightCard)
+                .border(1.dp, CardBorder, RoundedCornerShape(14.dp))
+                .padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Box(
                 modifier = Modifier
-                    .size(68.dp)
+                    .size(64.dp)
                     .clip(CircleShape)
-                    .background(
-                        Brush.linearGradient(
-                            colors = listOf(HyperCyan, CobaltBlue)
-                        )
-                    )
-                    .border(2.dp, HyperCyan, CircleShape),
+                    .background(CarbonDark)
+                    .border(1.dp, CardBorderGlow, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = displayName.firstOrNull()?.uppercaseChar()?.toString() ?: "N",
-                    color = CarbonDark,
-                    fontSize = 28.sp,
-                    fontWeight = FontWeight.Black
+                    text = displayName.firstOrNull()?.uppercaseChar()?.toString() ?: "R",
+                    color = HyperCyan,
+                    fontSize = 26.sp,
+                    fontWeight = FontWeight.Bold
                 )
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             Text(
                 text = displayName,
                 color = TextPrimary,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Black,
-                letterSpacing = 0.5.sp
+                fontSize = 19.sp,
+                fontWeight = FontWeight.Bold
             )
 
             Text(
                 text = displayEmail,
                 color = TextSecondary,
-                fontSize = 12.sp
+                fontSize = 13.sp
             )
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -279,9 +269,9 @@ fun ProfileScreen(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(20.dp))
+                .clip(RoundedCornerShape(14.dp))
                 .background(MidnightCard)
-                .border(1.dp, CardBorder, RoundedCornerShape(20.dp))
+                .border(1.dp, CardBorder, RoundedCornerShape(14.dp))
                 .clickable { showEditIceDialog = true }
                 .padding(16.dp)
         ) {
@@ -302,7 +292,7 @@ fun ProfileScreen(
                         text = "RIDER EMERGENCY & SAFETY (ICE)",
                         color = TextPrimary,
                         fontSize = 12.sp,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         letterSpacing = 0.8.sp
                     )
                 }
@@ -318,7 +308,7 @@ fun ProfileScreen(
                             text = "BLOOD: ${bloodGroup.ifBlank { "NOT SET" }}",
                             color = RacingRed,
                             fontSize = 10.sp,
-                            fontWeight = FontWeight.Black,
+                            fontWeight = FontWeight.Bold,
                             fontFamily = FontFamily.Monospace
                         )
                     }
@@ -369,9 +359,9 @@ fun ProfileScreen(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(20.dp))
+                .clip(RoundedCornerShape(14.dp))
                 .background(MidnightCard)
-                .border(1.dp, CardBorder, RoundedCornerShape(20.dp))
+                .border(1.dp, CardBorder, RoundedCornerShape(14.dp))
                 .padding(16.dp)
         ) {
             Row(
@@ -391,7 +381,7 @@ fun ProfileScreen(
                         text = "MOTORCYCLE GARAGE",
                         color = TextPrimary,
                         fontSize = 12.sp,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         letterSpacing = 0.8.sp
                     )
                 }
@@ -416,7 +406,7 @@ fun ProfileScreen(
                             text = "EDIT / SWITCH",
                             color = HyperCyan,
                             fontSize = 10.sp,
-                            fontWeight = FontWeight.Black
+                            fontWeight = FontWeight.Bold
                         )
                     }
                 }
@@ -479,16 +469,16 @@ fun ProfileScreen(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(20.dp))
+                .clip(RoundedCornerShape(14.dp))
                 .background(MidnightCard)
-                .border(1.dp, CardBorder, RoundedCornerShape(20.dp))
+                .border(1.dp, CardBorder, RoundedCornerShape(14.dp))
                 .padding(16.dp)
         ) {
             Text(
                 text = "APPLICATION PREFERENCES",
                 color = TextPrimary,
                 fontSize = 12.sp,
-                fontWeight = FontWeight.Black,
+                fontWeight = FontWeight.Bold,
                 letterSpacing = 0.8.sp
             )
 
@@ -532,7 +522,7 @@ fun ProfileScreen(
                             text = "KM/H",
                             color = if (isKmhSelected) CarbonDark else TextSecondary,
                             fontSize = 10.sp,
-                            fontWeight = FontWeight.Black
+                            fontWeight = FontWeight.Bold
                         )
                     }
 
@@ -547,7 +537,7 @@ fun ProfileScreen(
                             text = "MPH",
                             color = if (!isKmhSelected) CarbonDark else TextSecondary,
                             fontSize = 10.sp,
-                            fontWeight = FontWeight.Black
+                            fontWeight = FontWeight.Bold
                         )
                     }
                 }
@@ -590,9 +580,9 @@ fun ProfileScreen(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(20.dp))
+                .clip(RoundedCornerShape(14.dp))
                 .background(MidnightCard)
-                .border(1.dp, CardBorder, RoundedCornerShape(20.dp))
+                .border(1.dp, CardBorder, RoundedCornerShape(14.dp))
                 .padding(16.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -607,7 +597,7 @@ fun ProfileScreen(
                     text = "RHODY CLOUD TELEMETRY SYNC",
                     color = TextPrimary,
                     fontSize = 12.sp,
-                    fontWeight = FontWeight.Black,
+                    fontWeight = FontWeight.Bold,
                     letterSpacing = 0.8.sp
                 )
             }
@@ -667,7 +657,7 @@ fun ProfileScreen(
                 } else {
                     Icon(imageVector = Icons.Default.CloudUpload, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Sync All Local Trips to Cloud", fontWeight = FontWeight.Black)
+                    Text("Sync All Local Trips to Cloud", fontWeight = FontWeight.Bold)
                 }
             }
 
@@ -707,9 +697,9 @@ fun ProfileScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(20.dp))
+                    .clip(RoundedCornerShape(14.dp))
                     .background(MidnightCard)
-                    .border(1.dp, CardBorder, RoundedCornerShape(20.dp))
+                    .border(1.dp, CardBorder, RoundedCornerShape(14.dp))
                     .padding(16.dp)
             ) {
                 // Tab switcher
@@ -733,7 +723,7 @@ fun ProfileScreen(
                         Text(
                             text = "SIGN IN",
                             color = if (isLoginMode) CarbonDark else TextSecondary,
-                            fontWeight = FontWeight.Black,
+                            fontWeight = FontWeight.Bold,
                             fontSize = 11.sp
                         )
                     }
@@ -750,7 +740,7 @@ fun ProfileScreen(
                         Text(
                             text = "REGISTER",
                             color = if (!isLoginMode) CarbonDark else TextSecondary,
-                            fontWeight = FontWeight.Black,
+                            fontWeight = FontWeight.Bold,
                             fontSize = 11.sp
                         )
                     }
@@ -852,7 +842,7 @@ fun ProfileScreen(
                     if (isLoading) {
                         CircularProgressIndicator(modifier = Modifier.size(18.dp), color = CarbonDark, strokeWidth = 2.dp)
                     } else {
-                        Text(if (isLoginMode) "Sign In" else "Create Account", fontWeight = FontWeight.Black)
+                        Text(if (isLoginMode) "Sign In" else "Create Account", fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -869,7 +859,7 @@ fun ProfileScreen(
                 text = "RHODY MOTORCYCLE TELEMETRY",
                 color = TextSecondary,
                 fontSize = 11.sp,
-                fontWeight = FontWeight.Black,
+                fontWeight = FontWeight.Bold,
                 letterSpacing = 1.sp
             )
             Text(
@@ -1103,7 +1093,7 @@ private fun SettingInfoItem(
                     text = title,
                     color = TextMuted,
                     fontSize = 8.sp,
-                    fontWeight = FontWeight.Black,
+                    fontWeight = FontWeight.Bold,
                     letterSpacing = 0.5.sp
                 )
             }

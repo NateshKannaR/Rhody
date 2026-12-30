@@ -205,7 +205,7 @@ fun LiveTripScreen(
                         text = statusText,
                         color = TextPrimary,
                         fontSize = 10.sp,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         letterSpacing = 1.sp
                     )
                 }
@@ -274,7 +274,7 @@ fun LiveTripScreen(
                         text = "${metrics.maxSpeedKmh.roundToInt()} km/h",
                         color = RacingRed,
                         fontSize = 17.sp,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         fontFamily = FontFamily.Monospace
                     )
                 }
@@ -433,7 +433,7 @@ fun LiveTripScreen(
                         ) {
                             Icon(imageVector = Icons.Default.Pause, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text(text = "PAUSE", fontSize = 12.sp, fontWeight = FontWeight.Black)
+                            Text(text = "PAUSE", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
 
                         Button(
@@ -452,7 +452,7 @@ fun LiveTripScreen(
                         ) {
                             Icon(imageVector = Icons.Default.Stop, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text(text = "FINISH TRIP", fontSize = 12.sp, fontWeight = FontWeight.Black)
+                            Text(text = "FINISH TRIP", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -471,7 +471,7 @@ fun LiveTripScreen(
                         ) {
                             Icon(imageVector = Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text(text = "RESUME", fontSize = 12.sp, fontWeight = FontWeight.Black)
+                            Text(text = "RESUME", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
 
                         Button(
@@ -490,7 +490,7 @@ fun LiveTripScreen(
                         ) {
                             Icon(imageVector = Icons.Default.Stop, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text(text = "FINISH", fontSize = 12.sp, fontWeight = FontWeight.Black)
+                            Text(text = "FINISH", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -515,7 +515,7 @@ fun LiveTripScreen(
                 ) {
                     Icon(imageVector = Icons.Default.Visibility, contentDescription = null, modifier = Modifier.size(14.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("HUD MIRROR", fontSize = 10.sp, fontWeight = FontWeight.Black)
+                    Text("HUD MIRROR", fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 }
 
                 OutlinedButton(
@@ -530,7 +530,7 @@ fun LiveTripScreen(
                 ) {
                     Icon(imageVector = Icons.Default.Warning, contentDescription = null, modifier = Modifier.size(14.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("CRASH BLACK BOX", fontSize = 10.sp, fontWeight = FontWeight.Black)
+                    Text("CRASH BLACK BOX", fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -571,7 +571,7 @@ fun LiveTripScreen(
                             text = "GPS BREADCRUMBS",
                             color = TextMuted,
                             fontSize = 8.sp,
-                            fontWeight = FontWeight.Black,
+                            fontWeight = FontWeight.Bold,
                             letterSpacing = 0.8.sp
                         )
                         Box(
@@ -587,7 +587,7 @@ fun LiveTripScreen(
                             text = "${metrics.currentSpeedKmh.roundToInt()}",
                             color = Color.White,
                             fontSize = 20.sp,
-                            fontWeight = FontWeight.Black,
+                            fontWeight = FontWeight.Bold,
                             fontFamily = FontFamily.Monospace
                         )
                         Spacer(modifier = Modifier.width(4.dp))
@@ -625,7 +625,7 @@ fun LiveTripScreen(
                         text = "ADVANCED MOTORCYCLE TELEMATICS",
                         color = Color.White,
                         fontSize = 13.sp,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         letterSpacing = 0.8.sp
                     )
                     Text(
@@ -645,7 +645,7 @@ fun LiveTripScreen(
                         text = "PRECISION IMU",
                         color = HyperCyan,
                         fontSize = 9.sp,
-                        fontWeight = FontWeight.Black
+                        fontWeight = FontWeight.Bold
                     )
                 }
             }
@@ -686,7 +686,7 @@ fun LiveTripScreen(
                         text = "RECENT TELEMETRY RUNS",
                         color = Color.White,
                         fontSize = 12.sp,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         letterSpacing = 0.8.sp
                     )
                     Text(
@@ -707,7 +707,7 @@ fun LiveTripScreen(
                         text = "${recentTrips.size} RUNS",
                         color = TextPrimary,
                         fontSize = 9.sp,
-                        fontWeight = FontWeight.Black
+                        fontWeight = FontWeight.Bold
                     )
                 }
             }
@@ -821,14 +821,14 @@ private fun RecentTripRowItem(
                         text = "${String.format(Locale.US, "%.1f", distKm)} km",
                         color = HyperCyan,
                         fontSize = 10.sp,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         fontFamily = FontFamily.Monospace
                     )
                     Text(
                         text = "${trip.maxSpeedKmh.roundToInt()} km/h top",
                         color = SportAmber,
                         fontSize = 10.sp,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         fontFamily = FontFamily.Monospace
                     )
                     Text(
@@ -895,7 +895,7 @@ fun LiveLeanAngleBar(
                         text = "MOTOGP APEX LEAN ANGLE",
                         color = TextMuted,
                         fontSize = 9.sp,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         letterSpacing = 0.8.sp
                     )
                 }
@@ -911,7 +911,7 @@ fun LiveLeanAngleBar(
                         text = leanSide,
                         color = leanStatusColor,
                         fontSize = 10.5.sp,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         fontFamily = FontFamily.Monospace
                     )
                 }
@@ -1019,7 +1019,7 @@ private fun HudStatPill(
                 text = label,
                 color = TextMuted,
                 fontSize = 8.sp,
-                fontWeight = FontWeight.Black,
+                fontWeight = FontWeight.Bold,
                 letterSpacing = 0.5.sp
             )
             Spacer(modifier = Modifier.height(2.dp))
@@ -1028,7 +1028,7 @@ private fun HudStatPill(
                     text = value,
                     color = color,
                     fontSize = 13.sp,
-                    fontWeight = FontWeight.Black,
+                    fontWeight = FontWeight.Bold,
                     fontFamily = FontFamily.Monospace,
                     maxLines = 1
                 )

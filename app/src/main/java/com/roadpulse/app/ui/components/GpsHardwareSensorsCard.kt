@@ -52,9 +52,9 @@ fun GpsHardwareSensorsCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(14.dp))
             .background(MidnightCard)
-            .border(1.dp, CardBorder, RoundedCornerShape(20.dp))
+            .border(1.dp, CardBorder, RoundedCornerShape(14.dp))
             .padding(16.dp)
     ) {
         // Header
@@ -66,48 +66,48 @@ fun GpsHardwareSensorsCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     modifier = Modifier
-                        .size(32.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(OptimalGreen.copy(alpha = 0.15f))
-                        .border(1.dp, OptimalGreen.copy(alpha = 0.35f), RoundedCornerShape(8.dp)),
+                        .size(34.dp)
+                        .clip(RoundedCornerShape(9.dp))
+                        .background(CarbonDark)
+                        .border(1.dp, CardBorder, RoundedCornerShape(9.dp)),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Default.GpsFixed,
                         contentDescription = "GPS Sensors",
-                        tint = OptimalGreen,
-                        modifier = Modifier.size(18.dp)
+                        tint = if (isLocked) OptimalGreen else TextSecondary,
+                        modifier = Modifier.size(17.dp)
                     )
                 }
                 Spacer(modifier = Modifier.width(10.dp))
                 Column {
                     Text(
-                        text = "GPS & IMU SENSORS",
+                        text = "GPS & IMU sensors",
                         color = TextPrimary,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Black,
-                        letterSpacing = 0.8.sp
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.SemiBold
                     )
                     Text(
-                        text = "Hardware Telematics Bus Diagnostics",
+                        text = "Live device sensor diagnostics",
                         color = TextSecondary,
-                        fontSize = 9.sp
+                        fontSize = 12.sp
                     )
                 }
             }
 
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(if (isLocked) OptimalGreen.copy(alpha = 0.2f) else Color(0xFF1E293B))
-                    .border(1.dp, if (isLocked) OptimalGreen.copy(alpha = 0.4f) else CardBorder, RoundedCornerShape(6.dp))
-                    .padding(horizontal = 7.dp, vertical = 3.dp)
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(CarbonDark)
+                    .border(1.dp, if (isLocked) OptimalGreen.copy(alpha = 0.45f) else CardBorder, RoundedCornerShape(999.dp))
+                    .padding(horizontal = 10.dp, vertical = 4.dp)
             ) {
                 Text(
-                    text = if (isLocked) "GPS 3D FIX" else "GPS STANDBY",
+                    text = if (isLocked) "3D fix" else "Standby",
                     color = if (isLocked) OptimalGreen else TextSecondary,
-                    fontSize = 9.sp,
-                    fontWeight = FontWeight.Black
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Medium,
+                    fontFamily = FontFamily.Monospace
                 )
             }
         }
@@ -173,7 +173,7 @@ private fun SensorBlock(
                 text = title,
                 color = TextMuted,
                 fontSize = 8.sp,
-                fontWeight = FontWeight.Black,
+                fontWeight = FontWeight.Bold,
                 letterSpacing = 0.5.sp
             )
             Spacer(modifier = Modifier.height(3.dp))
@@ -181,7 +181,7 @@ private fun SensorBlock(
                 text = value,
                 color = valueColor,
                 fontSize = 15.sp,
-                fontWeight = FontWeight.Black,
+                fontWeight = FontWeight.Bold,
                 fontFamily = FontFamily.Monospace
             )
             Spacer(modifier = Modifier.height(2.dp))

@@ -208,7 +208,7 @@ fun SpeedometerGauge(
                 text = "${animatedSpeed.roundToInt()}",
                 color = TextPrimary,
                 fontSize = 62.sp,
-                fontWeight = FontWeight.Black,
+                fontWeight = FontWeight.Bold,
                 letterSpacing = (-2).sp
             )
             Row(
@@ -225,7 +225,7 @@ fun SpeedometerGauge(
                     text = "KM/H",
                     color = speedColor,
                     fontSize = 13.sp,
-                    fontWeight = FontWeight.Black,
+                    fontWeight = FontWeight.Bold,
                     letterSpacing = 2.sp
                 )
             }
@@ -245,7 +245,7 @@ fun SpeedometerGauge(
                     text = "PEAK",
                     color = RacingRed,
                     fontSize = 10.sp,
-                    fontWeight = FontWeight.Black,
+                    fontWeight = FontWeight.Bold,
                     letterSpacing = 1.sp
                 )
                 Spacer(modifier = Modifier.width(6.dp))

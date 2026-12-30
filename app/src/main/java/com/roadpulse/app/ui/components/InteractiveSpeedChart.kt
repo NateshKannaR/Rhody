@@ -87,9 +87,9 @@ fun InteractiveSpeedChart(
 
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(14.dp))
             .background(MidnightCard)
-            .border(1.dp, CardBorder, RoundedCornerShape(16.dp))
+            .border(1.dp, CardBorder, RoundedCornerShape(14.dp))
             .padding(16.dp)
     ) {
         // Chart Header with Inspection Tooltip or Max Speed info
@@ -100,11 +100,10 @@ fun InteractiveSpeedChart(
         ) {
             Column {
                 Text(
-                    text = "SPEED VS DISTANCE",
+                    text = "Speed vs distance",
                     color = TextSecondary,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 1.sp
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Medium
                 )
                 if (selectedPoint != null) {
                     val pt = selectedPoint!!

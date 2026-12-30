@@ -201,8 +201,8 @@ fun TripDetailScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(260.dp)
-                .clip(RoundedCornerShape(20.dp))
-                .border(1.dp, CardBorder, RoundedCornerShape(20.dp))
+                .clip(RoundedCornerShape(14.dp))
+                .border(1.dp, CardBorder, RoundedCornerShape(14.dp))
         ) {
             RouteMapView(
                 points = points,
@@ -217,16 +217,16 @@ fun TripDetailScreen(
                 modifier = Modifier
                     .padding(12.dp)
                     .align(Alignment.TopStart)
-                    .clip(RoundedCornerShape(20.dp))
+                    .clip(RoundedCornerShape(14.dp))
                     .background(MidnightCard.copy(alpha = 0.92f))
-                    .border(1.dp, CardBorder, RoundedCornerShape(20.dp))
+                    .border(1.dp, CardBorder, RoundedCornerShape(14.dp))
                     .padding(horizontal = 10.dp, vertical = 4.dp)
             ) {
                 Text(
                     text = "GPS ROUTE TRACE",
                     color = NeonCyan,
                     fontSize = 10.sp,
-                    fontWeight = FontWeight.Black,
+                    fontWeight = FontWeight.Bold,
                     letterSpacing = 1.sp
                 )
             }
@@ -483,7 +483,7 @@ fun TripDetailScreen(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = "SYNC TO RHODY CLOUD",
-                    fontWeight = FontWeight.Black,
+                    fontWeight = FontWeight.Bold,
                     letterSpacing = 1.sp
                 )
             }

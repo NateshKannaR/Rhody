@@ -67,18 +67,18 @@ fun SprintDynoCard(
     val hasSplit60 = best0to60Sec != null
 
     val (badgeText, badgeColor) = when {
-        hasSplit100 -> "BEST: ${String.format(Locale.US, "%.2fs", best0to100Sec)}" to HyperCyan
-        hasSplit60 -> "0-60: ${String.format(Locale.US, "%.2fs", best0to60Sec)}" to HyperCyan
-        isStationary -> "ARMED AT 0 KM/H • READY" to OptimalGreen
-        else -> "ACCELERATING • LOGGING" to SportAmber
+        hasSplit100 -> "Best ${String.format(Locale.US, "%.2fs", best0to100Sec)}" to HyperCyan
+        hasSplit60 -> "0–60 ${String.format(Locale.US, "%.2fs", best0to60Sec)}" to HyperCyan
+        isStationary -> "Armed at 0 km/h" to OptimalGreen
+        else -> "Logging" to SportAmber
     }
 
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(14.dp))
             .background(MidnightCard)
-            .border(1.dp, CardBorder, RoundedCornerShape(16.dp))
+            .border(1.dp, CardBorder, RoundedCornerShape(14.dp))
             .padding(16.dp)
     ) {
         // Header
@@ -87,35 +87,34 @@ fun SprintDynoCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
                 Box(
                     modifier = Modifier
-                        .size(32.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(HyperCyan.copy(alpha = 0.15f))
-                        .border(1.dp, HyperCyan.copy(alpha = 0.35f), RoundedCornerShape(8.dp)),
+                        .size(34.dp)
+                        .clip(RoundedCornerShape(9.dp))
+                        .background(CarbonDark)
+                        .border(1.dp, CardBorder, RoundedCornerShape(9.dp)),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Default.Speed,
-                        contentDescription = "Dyno",
+                        contentDescription = "Sprint Splits",
                         tint = HyperCyan,
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(17.dp)
                     )
                 }
                 Spacer(modifier = Modifier.width(10.dp))
                 Column {
                     Text(
-                        text = "0–100 KM/H SPRINT TELEMETRY",
+                        text = "0–100 km/h splits",
                         color = TextPrimary,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 0.8.sp
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.SemiBold
                     )
                     Text(
-                        text = "Live GPS Standing Launch Detection",
+                        text = "GPS standing-launch timing",
                         color = TextSecondary,
-                        fontSize = 9.sp
+                        fontSize = 12.sp
                     )
                 }
             }

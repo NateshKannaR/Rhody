@@ -101,9 +101,9 @@ fun FrictionCircleCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(14.dp))
             .background(MidnightCard)
-            .border(1.dp, CardBorder, RoundedCornerShape(16.dp))
+            .border(1.dp, CardBorder, RoundedCornerShape(14.dp))
             .padding(16.dp)
     ) {
         // Header
@@ -112,35 +112,34 @@ fun FrictionCircleCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
                 Box(
                     modifier = Modifier
-                        .size(32.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(cyanAccent.copy(alpha = 0.15f))
-                        .border(1.dp, cyanAccent.copy(alpha = 0.35f), RoundedCornerShape(8.dp)),
+                        .size(34.dp)
+                        .clip(RoundedCornerShape(9.dp))
+                        .background(CarbonDark)
+                        .border(1.dp, CardBorder, RoundedCornerShape(9.dp)),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Default.TwoWheeler,
                         contentDescription = "Lean Angle",
                         tint = cyanAccent,
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(17.dp)
                     )
                 }
                 Spacer(modifier = Modifier.width(10.dp))
                 Column {
                     Text(
-                        text = "LEAN ANGLE & FRICTION CIRCLE",
+                        text = "Lean & friction circle",
                         color = TextPrimary,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 0.8.sp
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.SemiBold
                     )
                     Text(
-                        text = "Live IMU Lateral & Longitudinal G-Forces",
+                        text = "Live IMU lateral & longitudinal G",
                         color = TextSecondary,
-                        fontSize = 9.sp
+                        fontSize = 12.sp
                     )
                 }
             }
@@ -148,16 +147,16 @@ fun FrictionCircleCard(
             // Current Roll Badge
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(cyanAccent.copy(alpha = 0.15f))
-                    .border(1.dp, CardBorder, RoundedCornerShape(6.dp))
-                    .padding(horizontal = 7.dp, vertical = 3.dp)
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(CarbonDark)
+                    .border(1.dp, CardBorder, RoundedCornerShape(999.dp))
+                    .padding(horizontal = 10.dp, vertical = 4.dp)
             ) {
                 Text(
-                    text = "${String.format(Locale.US, "%.1f", abs(currentLean))}° LEAN",
+                    text = "${String.format(Locale.US, "%.1f", abs(currentLean))}°",
                     color = cyanAccent,
-                    fontSize = 9.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
                     fontFamily = FontFamily.Monospace
                 )
             }

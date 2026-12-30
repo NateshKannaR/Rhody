@@ -119,17 +119,17 @@ fun AuthScreen(modifier: Modifier = Modifier) {
                 Image(painterResource(R.drawable.rhody_brand_logo), null, Modifier.size(44.dp))
                 Text("Rhody", style = MaterialTheme.typography.titleLarge, color = colors.onBackground)
             }
-            val cardShape = RoundedCornerShape(24.dp)
+            val cardShape = RoundedCornerShape(16.dp)
             Column(
                 modifier = Modifier.fillMaxWidth().background(colors.surface, cardShape)
-                    .border(1.dp, colors.surfaceVariant, cardShape).padding(20.dp),
+                    .border(1.dp, colors.surfaceVariant, cardShape).padding(22.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 Text(
                     if (registering) "Create your account" else "Sign in",
                     color = colors.onSurface,
-                    fontSize = 30.sp,
-                    lineHeight = 34.sp,
+                    fontSize = 28.sp,
+                    lineHeight = 32.sp,
                     fontWeight = FontWeight.Bold
                 )
                 Text(
